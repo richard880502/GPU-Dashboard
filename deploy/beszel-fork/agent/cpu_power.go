@@ -28,6 +28,20 @@ package agent
 // the /dev/cpu directory passed into the container, and CAP_SYS_RAWIO:
 //
 //	--device /dev/cpu:/dev/cpu --cap-add SYS_RAWIO
+//
+// hwmon spbm fallback (ARM, NVIDIA DGX Spark / GB10): neither powercap nor an
+// MSR exists there and nvidia-smi only reports the GPU. The community kernel
+// module spark_hwmon (https://github.com/antheas/spark_hwmon) exposes the
+// SoC's power-budget telemetry as a hwmon device named "spbm". Its energy
+// channels "cpu_p" and "cpu_e" (the performance and efficiency core clusters)
+// are cumulative counters; the agent adds their power up. "pkg" is not used
+// because it includes the GPU, which is reported separately, so this is CPU
+// core power: it leaves out the memory controller and the rest of the SoC and
+// reads a little lower than an x86 package. The module is only read, never
+// written (its power_cap files can change the machine's limits). hwmon energy
+// files are in microjoules, but the firmware counter behind them is a 32-bit
+// millijoule count, so it wraps every 2^32 mJ and is handled in millijoules.
+// /sys/class/hwmon is visible inside containers, HWMON_PATH overrides it.
 
 import (
 	"encoding/binary"
@@ -45,6 +59,7 @@ import (
 )
 
 var defaultRaplRoots = []string{"/host/powercap", "/sys/class/powercap"}
+var defaultHwmonRoots = []string{"/host/hwmon", "/sys/class/hwmon"}
 
 const (
 	msrRaplPowerUnit   = 0x606
@@ -52,7 +67,16 @@ const (
 	defaultMsrDir      = "/dev/cpu"
 	defaultSysCPUDir   = "/sys/devices/system/cpu"
 	defaultCPUInfoPath = "/proc/cpuinfo"
+
+	// spark_hwmon (hwmon name "spbm"): energy files are microjoules, the
+	// firmware counter behind them is a 32-bit millijoule count.
+	spbmHwmonName        = "spbm"
+	spbmMicrojoulesPerMJ = 1000
+	spbmCounterRange     = uint64(1) << 32
 )
+
+// spbmCpuChannels are the hwmon energy channels added up as CPU power.
+var spbmCpuChannels = []string{"cpu_p", "cpu_e"}
 
 // raplDomain is one package's monotonically increasing energy counter.
 // readEnergy returns it in counter units, unit is joules per unit, and
@@ -93,10 +117,17 @@ func newCpuPowerReader() *cpuPowerReader {
 	if path, ok := utils.GetEnv("RAPL_PATH"); ok && path != "" {
 		roots = []string{path}
 	}
-	return newCpuPowerReaderFrom(roots, defaultMsrSource())
+	hwmonRoots := defaultHwmonRoots
+	if path, ok := utils.GetEnv("HWMON_PATH"); ok && path != "" {
+		hwmonRoots = []string{path}
+	}
+	return newCpuPowerReaderFrom(roots, defaultMsrSource(), hwmonRoots...)
 }
 
-func newCpuPowerReaderFrom(roots []string, msr msrSource) *cpuPowerReader {
+// newCpuPowerReaderFrom tries powercap RAPL, then the MSR fallback, then the
+// hwmon spbm fallback (hwmonRoots, none by default), and takes the first that
+// works.
+func newCpuPowerReaderFrom(roots []string, msr msrSource, hwmonRoots ...string) *cpuPowerReader {
 	for _, root := range roots {
 		if domains := findRaplPackages(root); len(domains) > 0 {
 			names := make([]string, len(domains))
@@ -115,7 +146,17 @@ func newCpuPowerReaderFrom(roots []string, msr msrSource) *cpuPowerReader {
 		slog.Info("CPU power from MSR (no powercap)", "packages", names)
 		return &cpuPowerReader{domains: domains, last: map[uint16]raplSample{}, now: time.Now}
 	}
-	slog.Debug("CPU power not available (no readable RAPL package domain or MSR)")
+	for _, root := range hwmonRoots {
+		if domains := findSpbmChannels(root); len(domains) > 0 {
+			names := make([]string, len(domains))
+			for i, d := range domains {
+				names[i] = d.name
+			}
+			slog.Info("CPU power from hwmon spbm (no powercap or MSR)", "path", root, "channels", names)
+			return &cpuPowerReader{domains: domains, last: map[uint16]raplSample{}, now: time.Now}
+		}
+	}
+	slog.Debug("CPU power not available (no readable RAPL package domain, MSR or hwmon spbm)")
 	return nil
 }
 
@@ -184,6 +225,49 @@ func findMsrPackages(src msrSource) []raplDomain {
 		})
 	}
 	return domains
+}
+
+// findSpbmChannels returns the energy counters of the first hwmon device named
+// "spbm" under root (/sys/class/hwmon) that has all of spbmCpuChannels
+// readable. Every channel is needed: a sum over only some of them would
+// silently under-report.
+func findSpbmChannels(root string) []raplDomain {
+	dirs, _ := filepath.Glob(filepath.Join(root, "hwmon*"))
+	sort.Strings(dirs)
+	for _, dir := range dirs {
+		if raplReadString(filepath.Join(dir, "name")) != spbmHwmonName {
+			continue
+		}
+		inputs := map[string]string{} // label -> energyN_input path
+		labels, _ := filepath.Glob(filepath.Join(dir, "energy*_label"))
+		for _, labelPath := range labels {
+			inputs[raplReadString(labelPath)] = strings.TrimSuffix(labelPath, "_label") + "_input"
+		}
+		domains := make([]raplDomain, 0, len(spbmCpuChannels))
+		for _, label := range spbmCpuChannels {
+			path, ok := inputs[label]
+			if !ok {
+				break
+			}
+			if _, err := raplReadUint(path); err != nil {
+				slog.Debug("hwmon spbm energy channel not readable", "channel", label, "err", err)
+				break
+			}
+			domains = append(domains, raplDomain{
+				name: label,
+				readEnergy: func() (uint64, error) {
+					v, err := raplReadUint(path)
+					return v / spbmMicrojoulesPerMJ, err
+				},
+				unit:     1e-3, // millijoules
+				maxRange: spbmCounterRange,
+			})
+		}
+		if len(domains) == len(spbmCpuChannels) {
+			return domains
+		}
+	}
+	return nil
 }
 
 // cpuPackages maps each physical package id to its lowest online CPU number,

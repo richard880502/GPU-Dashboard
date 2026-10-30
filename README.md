@@ -201,6 +201,13 @@ then add `- /dev/cpu:/dev/cpu` under `devices:` of the agent (it already has
 `SYS_RAWIO`). The agent log shows `CPU power from MSR` when it works; a host
 where powercap exists keeps using it.
 
+**CPU power on ARM (DGX Spark / GB10).** There is no powercap and no MSR on
+these hosts, and `nvidia-smi` only reports the GPU. Install the third-party
+`spark_hwmon` kernel module described in
+[Third-party components](#third-party-components) and the agent reads the CPU
+core energy counters from hwmon by itself (log line `CPU power from hwmon
+spbm`); leave the powercap mount out.
+
 ---
 
 # Fresh deployment
@@ -1001,3 +1008,78 @@ The earlier Prometheus + Grafana stack has been retired. Detailed implementation
 - Hub database backup is not automated yet.
 - AlertManager-style notification routing is not included.
 - Triton and vLLM application-level metrics are not included yet.
+
+# Third-party components
+
+## spark_hwmon (ARM, DGX Spark / GB10)
+
+[`spark_hwmon`](https://github.com/antheas/spark_hwmon) (kernel module `spbm`,
+GPL-2.0, by antheas) is a community Linux driver for the NVIDIA DGX Spark. It
+is the only way we found to get CPU power on that machine: a stock GB10 has no
+powercap, no hwmon power sensors and no IPMI, `nvidia-smi` reports only the GPU
+(its `Module` power and the power limits are `N/A`), and the NVIDIA forums
+confirm there is no official way to read the Grace/CPU power.
+
+The module reads the SoC's power-budget telemetry (the `SPBM` region described
+by the `NVDA8800` ACPI device) and exposes it as a hwmon device named `spbm`,
+with power, cumulative energy and temperature channels. Its own README says it
+is AI-assisted code and that the firmware interface is still changing, and some
+of its files (`power_cap`) can change the machine's power limits, so treat it
+as experimental. **The agent only reads it and never writes.** It is meant for
+`wingene-82`, the only DGX Spark in the cluster.
+
+**What the agent does on ARM.** CPU power comes from powercap when it exists
+(Intel / AMD), else from the MSR (x86), else, on ARM, from the `spbm` hwmon
+device: it adds the cumulative energy of the `cpu_p` and `cpu_e` channels (the
+performance and efficiency core clusters) and divides by the elapsed time. The
+`pkg` / `soc_pkg` channels are not used because they include the GPU, which is
+recorded separately and would be counted twice. That makes it CPU **core**
+power, without the memory controller and the rest of the SoC, so it reads a
+little lower than an x86 package. The hwmon energy files are in microjoules but
+the firmware counter behind them is a 32-bit millijoule count, so the agent
+handles the wrap-around in millijoules. If a channel is missing or unreadable
+no CPU power is reported (never a partial sum). Containers see the host's
+`/sys/class/hwmon` by default, so nothing needs to be mounted; `HWMON_PATH`
+overrides the directory.
+
+**Install** (on the Spark itself; needs kernel 6.11+ with headers and the
+`NVDA8800` ACPI device, which `wingene-82` has):
+
+```bash
+sudo apt install -y dkms git
+git clone https://github.com/antheas/spark_hwmon.git
+cd spark_hwmon
+sudo dkms add .
+sudo dkms build spbm/0.3.0
+sudo dkms install spbm/0.3.0
+```
+
+With Secure Boot enabled (as on `wingene-82`) the module has to be signed:
+`dkms install` asks to create a MOK key, then reboot and enrol it in the blue
+"Perform MOK management" screen (Enroll MOK, Continue, the password you set).
+DKMS rebuilds the module when the kernel is updated.
+
+**Check** that it works, and what the agent will read:
+
+```bash
+lsmod | grep spbm
+for d in /sys/class/hwmon/hwmon*; do
+  [ "$(cat $d/name)" = spbm ] || continue
+  echo "$d"
+  for f in $d/energy*_label; do echo "$(cat $f): $(cat ${f%_label}_input) uJ"; done
+done
+```
+
+The labels should include `cpu_p` and `cpu_e`. Run it twice a few seconds apart:
+the values only grow, and the difference in joules divided by the seconds is the
+power the agent will report. Then restart the agent (no powercap mount) and look
+for `CPU power from hwmon spbm` in `docker logs beszel-agent`.
+
+**Remove:**
+
+```bash
+sudo dkms remove spbm/0.3.0 --all
+```
+
+Do not write to the `power_cap` files of the module. The agent keeps working
+without it, it just has no CPU power for that host.
