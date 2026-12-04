@@ -6,16 +6,14 @@ describe("isSoftwareRenderer", () => {
 	test("detects software renderers", () => {
 		expect(isSoftwareRenderer("Microsoft Basic Render Driver")).toBe(true)
 		expect(isSoftwareRenderer("llvmpipe (LLVM 15.0.7, 256 bits)")).toBe(true)
-		expect(
-			isSoftwareRenderer("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)"),
-		).toBe(true)
+		expect(isSoftwareRenderer("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)")).toBe(
+			true
+		)
 	})
 
 	test("accepts hardware renderers", () => {
 		expect(isSoftwareRenderer("ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)")).toBe(false)
-		expect(isSoftwareRenderer("ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 Direct3D11 vs_5_0 ps_5_0, D3D11)")).toBe(
-			false,
-		)
+		expect(isSoftwareRenderer("ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 Direct3D11 vs_5_0 ps_5_0, D3D11)")).toBe(false)
 	})
 })
 
