@@ -289,13 +289,13 @@ function Panel({
 				className
 			)}
 		>
-			<span className="inline-flex w-[3.25rem] shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-slate-500 dark:text-neutral-400">
+			<span className="inline-flex w-[4rem] shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-slate-500 dark:text-neutral-400">
 				<Icon className="size-3 shrink-0" aria-hidden="true" />
 				<span className="truncate">{label}</span>
 			</span>
 			<div className="min-w-8 flex-1">{children}</div>
 			<span
-				className="w-[4.5rem] shrink-0 whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-900 dark:text-neutral-50"
+				className="w-[6rem] shrink-0 whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-900 dark:text-neutral-50"
 				title={valueTitle}
 			>
 				{value}
@@ -314,7 +314,7 @@ function Panel({
 // Below xl the same items wrap: state + free VRAM + the GPU line first, then
 // the two panels side by side (also equal width).
 // Clicking the card opens the processes panel.
-const CARD_COLUMNS = "xl:grid-cols-[0.75rem_3.5rem_3rem_16.25rem_minmax(12rem,1fr)_minmax(12rem,1fr)_1rem]"
+const CARD_COLUMNS = "xl:grid-cols-[0.75rem_4.25rem_3rem_18.75rem_minmax(12rem,1fr)_minmax(12rem,1fr)_1rem]"
 
 interface GpuCardProps {
 	row: GpuRow
@@ -354,7 +354,7 @@ const GpuCard = memo(
 							<div className="text-[10px] leading-3 text-slate-500 dark:text-neutral-400">{t`Free VRAM`}</div>
 							<div
 								className={cn(
-									"text-sm font-semibold leading-4 tabular-nums text-slate-900 dark:text-neutral-50",
+									"whitespace-nowrap text-sm font-semibold leading-4 tabular-nums text-slate-900 dark:text-neutral-50",
 									free && "text-emerald-600 dark:text-emerald-400"
 								)}
 							>
@@ -406,7 +406,7 @@ const GpuCard = memo(
 									) : (
 										<span className="w-[5.85rem]" aria-hidden="true" />
 									)}
-									<span className="w-[2.6rem]">
+									<span className="w-[5rem]">
 										{row.procs.length} {t`Processes`}
 									</span>
 								</span>
