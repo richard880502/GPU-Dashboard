@@ -71,6 +71,30 @@
 	--chart-lightness: 58%;
 }
 
+/* gpu-monitoring fork addition: opaque surface tokens for software-rendered
+   remote desktops (no GPU acceleration). A script puts .lite on <html> there,
+   so the translucent "Liquid Glass" surfaces become solid instead of forcing
+   a backdrop blur through software rendering. */
+.lite {
+	--card: hsl(0 0% 100%);
+	--popover: hsl(0 0% 100%);
+	--secondary: hsl(240 9% 92%);
+	--muted: hsl(240 20% 97%);
+	--accent: hsl(211 100% 95%);
+	--border: hsl(240 6% 90%);
+	--table-header: hsl(240 20% 97%);
+}
+
+.lite.dark {
+	--card: hsl(240 4% 10%);
+	--popover: hsl(240 4% 11%);
+	--secondary: hsl(240 3% 14%);
+	--muted: hsl(240 3% 9%);
+	--accent: hsl(211 35% 16%);
+	--border: hsl(240 2% 16%);
+	--table-header: hsl(240 3% 9%);
+}
+
 @theme inline {
 	--font-sans: TwemojiCountryFlags, Inter, InterVariable, sans-serif;
 
@@ -189,6 +213,14 @@
 		background-repeat: no-repeat;
 	}
 
+	/* gpu-monitoring fork addition: software-rendered remote desktops drop the
+	   fixed gradient blobs -- background-attachment: fixed repaints the whole
+	   viewport on every scroll */
+	.lite body {
+		background-image: none;
+		background-attachment: scroll;
+	}
+
 	button {
 		cursor: pointer;
 	}
@@ -234,4 +266,24 @@
 
 .recharts-yAxis {
 	@apply tabular-nums;
+}
+
+/* gpu-monitoring fork addition: software-rendered remote desktops (.lite on
+   <html>) get no backdrop blur and no transitions. Outside any layer so it
+   wins over the Tailwind backdrop-blur-* utilities. */
+.lite *,
+.lite *::before,
+.lite *::after {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	transition: none !important;
+}
+
+/* gpu-monitoring fork addition: keep loading spinners turning, everything else
+   (dialog zoom/slide, pulse placeholders, toasts) appears instantly. Radix
+   Presence unmounts immediately when animation-name is none, so this is safe. */
+.lite *:not(.animate-spin),
+.lite *:not(.animate-spin)::before,
+.lite *:not(.animate-spin)::after {
+	animation: none !important;
 }
