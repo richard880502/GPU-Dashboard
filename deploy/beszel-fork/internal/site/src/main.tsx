@@ -14,6 +14,7 @@ import { Toaster } from "@/components/ui/toaster.tsx"
 import { alertManager } from "@/lib/alerts"
 import { isAdmin, pb, updateUserSettings } from "@/lib/api.ts"
 import { dynamicActivate, getLocale } from "@/lib/i18n"
+import { initLiteMode } from "@/lib/lite-mode"
 import {
 	$authenticated,
 	$copyContent,
@@ -25,6 +26,9 @@ import {
 } from "@/lib/stores.ts"
 import * as systemsManager from "@/lib/systemsManager.ts"
 import type { BeszelInfo, UpdateInfo } from "./types"
+
+// enable lite mode before the first render so software-rendered browsers skip blur and gradients
+initLiteMode()
 
 const LoginPage = lazy(() => import("@/components/login/login.tsx"))
 const Home = lazy(() => import("@/components/routes/home.tsx"))
