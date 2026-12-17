@@ -1083,3 +1083,68 @@ sudo dkms remove spbm/0.3.0 --all
 
 Do not write to the `power_cap` files of the module. The agent keeps working
 without it, it just has no CPU power for that host.
+
+## dgx-spark-fan-control (ARM, DGX Spark / GB10)
+
+[`dgx-spark-fan-control`](https://github.com/christopherowen/dgx-spark-fan-control)
+(kernel module `dgx_ec_fan_control`, GPL-2.0, by Christopher Owen) is a
+community driver for the DGX Spark's embedded controller (EC). `wingene-82` has
+DKMS package `dgx-spark-fan-control/0.1.5`. It is the only source of fan speed
+on that machine: GB10 has no separate GPU fan (`nvidia-smi` reports fan speed
+`N/A`), and the two system fans cool the whole SoC, GPU included.
+
+The module adds:
+
+- a hwmon device named `dgx_ec_fan` with two read-only RPM sensors
+  (`fan1_input`, `fan2_input`)
+- a thermal cooling device `dgx_ec_fan_floor`: state 0 is NVIDIA's automatic
+  fan curve, states 1–12 set a minimum RPM (12 is about 9000 / 13500 RPM).
+  These are floors only: the EC keeps applying its own cooling policy and can
+  run the fans faster.
+- an optional service, `dgx-fan-control.service`, that moves the floor with
+  temperature. It is enabled on `wingene-82`, so its fan speed changes with
+  load and is not NVIDIA's stock curve.
+
+**What the agent does.** Nothing new is needed: the agent reads every hwmon
+`fan*_input` and shows them in the fan chart on the system page, here as
+`dgx_ec_fan_fan1` and `dgx_ec_fan_fan2` (`FAN_SENSORS` filters them like any
+other fan). The agent only reads the RPM files. It never touches the cooling
+device.
+
+**Restart the agent after the module loads.** The agent looks for fan sensors
+once, when it starts. If its container starts before the module has loaded at
+boot, it finds no fans and reports none until it is restarted. That happened on
+`wingene-82`: the agent started at 08:49:58 and the `dgx_ec_fan` hwmon device
+appeared at 08:50:51. After a reboot, if the fan chart is missing:
+
+```bash
+cd ~/gpu-dashboard && docker compose restart beszel-agent
+```
+
+**Install and remove:** follow the project's
+[installation guide](https://github.com/christopherowen/dgx-spark-fan-control/blob/main/docs/installation.md)
+(DKMS build, Secure Boot signing and MOK enrolment, choice of startup mode) and
+[maintenance guide](https://github.com/christopherowen/dgx-spark-fan-control/blob/main/docs/maintenance.md).
+
+**Check:**
+
+```bash
+for d in /sys/class/hwmon/hwmon*; do
+  [ "$(cat $d/name)" = dgx_ec_fan ] && echo "$d: $(cat $d/fan1_input) / $(cat $d/fan2_input) RPM"
+done
+for c in /sys/class/thermal/cooling_device*; do
+  [ "$(cat $c/type)" = dgx_ec_fan_floor ] && echo "floor state $(cat $c/cur_state)/$(cat $c/max_state)"
+done
+systemctl status dgx-fan-control.service
+```
+
+**Back to NVIDIA's own fan curve:**
+
+```bash
+sudo systemctl stop dgx-fan-control.service
+sudo dgx-fan-control automatic     # floor state 0/12
+```
+
+Run `sudo systemctl disable dgx-fan-control.service` as well to keep it that way
+after a reboot. Without the module the agent keeps working, it just has no fan
+speed for that host.

@@ -117,7 +117,7 @@ services:
       #   here: add `- /dev/cpu:/dev/cpu` under devices: (SYS_RAWIO is set above)
       # ARM (NVIDIA DGX Spark / GB10): there is no powercap and no MSR either.
       # With the third-party spark_hwmon kernel module installed on the host (see
-      # "Third-party components" in the README) the agent (after v2.12.0) reads
+      # "Third-party components" in the README) the agent (v2.13.1+) reads
       # the CPU core energy counters from /sys/class/hwmon, which containers
       # see by default: drop the powercap line above, nothing else to add.
       - beszel_agent_data:/var/lib/beszel-agent
