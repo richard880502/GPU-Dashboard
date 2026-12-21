@@ -106,9 +106,12 @@ export function ChartCard({
 	const { isIntersecting, ref } = useIntersectionObserver()
 
 	return (
+		// gpu-monitoring fork: every Card has backdrop-blur (glass look), which makes it its own
+		// stacking context, so a later card paints over a tooltip that overflows this one.
+		// Lift the hovered / focused card above its siblings.
 		<Card
 			className={cn(
-				"px-3 py-5 sm:py-6 sm:px-6 odd:last-of-type:col-span-full min-h-full",
+				"px-3 py-5 sm:py-6 sm:px-6 odd:last-of-type:col-span-full min-h-full relative hover:z-10 focus-within:z-10",
 				{ "col-span-full": !grid },
 				className
 			)}
