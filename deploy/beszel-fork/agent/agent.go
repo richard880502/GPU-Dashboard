@@ -54,9 +54,11 @@ type Agent struct {
 	netInterfaces             map[string]bool                                       // Valid network interfaces; true if byte counters come from MAC stats (Jetson nvethernet)
 	netIoStats                map[uint16]system.NetIoStats                          // Keeps track of bandwidth usage per cache interval
 	netInterfaceDeltaTrackers map[uint16]*deltatracker.DeltaTracker[string, uint64] // Per-cache-time NIC delta trackers
+	netErrorCounters          map[uint16]map[string][4]uint64                       // Previous NIC error and discard counters per cache interval
 	dockerManager             *dockerManager                                        // Manages Docker API requests
 	criCollector              *criCollector                                         // Manages CRI (Kubernetes) container requests; nil unless CRI_SOCKET_PATH is set
 	gpuAttribution            *gpuAttributor                                        // GPU PID -> container from the host's /proc; nil = use gpu-process-exporter
+	proxmoxManager            *proxmoxManager                                       // Manages Proxmox VE API requests
 	sensorConfig              *SensorConfig                                         // Sensors config
 	tempsReading              atomic.Bool                                           // A temperature read is still running (possibly blocked in the kernel)
 	fansReading               atomic.Bool                                           // A fan read is still running (possibly blocked in the kernel)
@@ -75,6 +77,7 @@ type Agent struct {
 	keys                      []gossh.PublicKey                                     // SSH public keys
 	smartManager              *SmartManager                                         // Manages SMART data
 	systemdManager            *systemdManager                                       // Manages systemd services
+	swapTracker               swapTracker                                           // Tracks swap I/O rates
 	monitorManager            *MonitorManager                                       // Manages network monitors
 	storagePoolManager        *StoragePoolManager                                   // Manages storage pool and dataset data
 	packageUpdates            *packageUpdatesManager                                // Checks for pending package updates
@@ -150,6 +153,9 @@ func NewAgent(dataDir ...string) (agent *Agent, err error) {
 
 	// GPU process -> container attribution (gpu-monitoring fork addition)
 	agent.gpuAttribution = newGpuAttributor(dockerClientForCRI, agent.criCollector)
+
+	// initialize proxmox manager (nil unless PROXMOX_TOKEN is set)
+	agent.proxmoxManager = newProxmoxManager()
 
 	// initialize system info
 	agent.refreshSystemDetails()
@@ -268,6 +274,17 @@ func (a *Agent) gatherStats(options common.DataRequestOptions) *system.CombinedD
 		applyContainerGPUStats(data.Containers, containerByPID)
 		a.applyListenPorts(data.Containers, containerByPID)
 		slog.Debug("Containers", "data", data.Containers)
+	}
+
+	if a.proxmoxManager != nil {
+		data.Info.ProxmoxConfigured = true
+		if guests, err := a.proxmoxManager.getGuests(cacheTimeMs); err == nil {
+			data.Proxmox = guests
+			data.Info.Proxmox = proxmoxGuestCounts(guests)
+			slog.Debug("Proxmox", "guests", len(guests))
+		} else {
+			slog.Debug("Proxmox", "err", err)
+		}
 	}
 
 	if a.monitorManager != nil {

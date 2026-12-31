@@ -1,6 +1,9 @@
 package container
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 // Docker container info from /containers/json
 type ApiInfo struct {
@@ -29,6 +32,10 @@ type ApiInfo struct {
 	// NetworkSettings *SummaryNetworkSettings
 	// Mounts          []MountPoint
 
+	// StackLabels holds only the labels that name the container's stack, so they can be read
+	// on every poll without allocating a label map.
+	StackLabels StackLabels `json:"Labels"`
+
 	// Set by the agent, not part of the Docker response.
 	// Labels is only filled when CONTAINER_NAME_LABEL is set, read in the same decode pass as the rest.
 	Labels map[string]string `json:"-"`
@@ -47,6 +54,25 @@ type ApiPort struct {
 	Type        string
 }
 
+const (
+	SwarmStackLabel     = "com.docker.stack.namespace"
+	ComposeProjectLabel = "com.docker.compose.project"
+)
+
+// Labels that name a container's stack
+type StackLabels struct {
+	SwarmStack     string `json:"com.docker.stack.namespace"`
+	ComposeProject string `json:"com.docker.compose.project"`
+}
+
+// Stack returns the Swarm stack, falling back to the Compose project.
+func (l StackLabels) Stack() string {
+	if l.SwarmStack != "" {
+		return l.SwarmStack
+	}
+	return l.ComposeProject
+}
+
 // Docker container resources from /containers/{id}/stats
 type ApiStats struct {
 	Read        time.Time `json:"read"`               // Time of stats generation
@@ -54,6 +80,16 @@ type ApiStats struct {
 	Networks    map[string]NetworkStats
 	CPUStats    CPUStats    `json:"cpu_stats"`
 	MemoryStats MemoryStats `json:"memory_stats"`
+	BlkioStats  *BlkioStats `json:"blkio_stats"`
+}
+
+type BlkioStats struct {
+	IoServiceBytesRecursive []BlkioStatEntry `json:"io_service_bytes_recursive"`
+}
+
+type BlkioStatEntry struct {
+	Op    string `json:"op"`
+	Value uint64 `json:"value"`
 }
 
 // Docker system info from /info API endpoint
@@ -190,14 +226,41 @@ var DockerHealthStrings = map[string]DockerHealth{
 	"unhealthy": DockerHealthUnhealthy,
 }
 
+// IsStoppedStatus reports whether a docker status text describes a container
+// that is not running (exited, created, restarting or paused), which has no
+// stats. Older agents only send running containers, some without a status, so
+// an empty status counts as running.
+func IsStoppedStatus(status string) bool {
+	if status == "" {
+		return false
+	}
+	return !strings.HasPrefix(status, "Up") || strings.HasSuffix(status, "(Paused)")
+}
+
+// IsCrashedStatus reports whether a docker status text describes a container
+// that failed: it is restarting (crash loop), dead, or exited with a code other
+// than 0 (clean exit) or 143 (SIGTERM, a normal docker stop). 137 counts as
+// crashed: it is usually an OOM kill.
+func IsCrashedStatus(status string) bool {
+	switch {
+	case strings.HasPrefix(status, "Restarting"), strings.HasPrefix(status, "Dead"):
+		return true
+	case strings.HasPrefix(status, "Exited ("):
+		code, _, ok := strings.Cut(strings.TrimPrefix(status, "Exited ("), ")")
+		return ok && code != "0" && code != "143"
+	}
+	return false
+}
+
 // Docker container stats
 type Stats struct {
-	Name        string    `json:"n" cbor:"0,keyasint"`
-	Cpu         float64   `json:"c" cbor:"1,keyasint"`
-	Mem         float64   `json:"m" cbor:"2,keyasint"`
-	NetworkSent float64   `json:"ns,omitzero" cbor:"3,keyasint,omitzero"` // deprecated 0.18.3 (MB) - keep field for old agents/records
-	NetworkRecv float64   `json:"nr,omitzero" cbor:"4,keyasint,omitzero"` // deprecated 0.18.3 (MB) - keep field for old agents/records
-	Bandwidth   [2]uint64 `json:"b,omitzero" cbor:"9,keyasint,omitzero"`  // [sent bytes, recv bytes]
+	Name        string     `json:"n" cbor:"0,keyasint"`
+	Cpu         float64    `json:"c" cbor:"1,keyasint"`
+	Mem         float64    `json:"m" cbor:"2,keyasint"`
+	NetworkSent float64    `json:"ns,omitzero" cbor:"3,keyasint,omitzero"`   // deprecated 0.18.3 (MB) - keep field for old agents/records
+	NetworkRecv float64    `json:"nr,omitzero" cbor:"4,keyasint,omitzero"`   // deprecated 0.18.3 (MB) - keep field for old agents/records
+	Bandwidth   [2]uint64  `json:"b,omitzero" cbor:"9,keyasint,omitzero"`    // [sent bytes, recv bytes]
+	DiskIO      *[2]uint64 `json:"d,omitempty" cbor:"13,keyasint,omitempty"` // [read bytes/second, write bytes/second]
 
 	Health          DockerHealth `json:"-" cbor:"5,keyasint"`
 	Status          string       `json:"-" cbor:"6,keyasint"`
@@ -205,6 +268,7 @@ type Stats struct {
 	Image           string       `json:"-" cbor:"8,keyasint"`
 	Ports           string       `json:"-" cbor:"10,keyasint"`
 	UpdateAvailable bool         `json:"u,omitzero" cbor:"11,keyasint,omitzero"`
+	Stack           string       `json:"-" cbor:"12,keyasint,omitzero"`
 
 	// gpu-monitoring fork addition (not upstream): GPU usage attributed to
 	// this container via /proc/<pid>/cgroup + Docker API PID mapping, so the

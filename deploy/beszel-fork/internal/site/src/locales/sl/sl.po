@@ -8,7 +8,7 @@ msgstr ""
 "Language: sl\n"
 "Project-Id-Version: beszel\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-10-22 17:15\n"
+"PO-Revision-Date: 2026-11-12 19:12\n"
 "Last-Translator: \n"
 "Language-Team: Slovenian\n"
 "Plural-Forms: nplurals=4; plural=n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3;\n"
@@ -35,9 +35,11 @@ msgstr "{0} od {1} vrstic izbranih."
 msgid "{0} row(s)"
 msgstr "{0} vrstic"
 
+#. placeholder {0}: props.count
 #. placeholder {0}: selectedIds.size
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/network-monitors-table/monitor-dialog.tsx
+#: src/components/ui/data-table-selection.tsx
 msgid "{0} selected"
 msgstr "Izbrano: {0}"
 
@@ -53,17 +55,10 @@ msgstr "{alertCount, plural, one {# opozorilo je trenutno sproženo} two {# opoz
 msgid "{cores, plural, one {# core} other {# cores}}"
 msgstr "{cores, plural, one {# jedro} two {# jedri} few {# jedra} other {# jeder}}"
 
-#: src/lib/utils.ts
-msgid "{count, plural, one {{countString} day} other {{countString} days}}"
-msgstr "{count, plural, one {{countString} dan} two {{countString} dneva} few {{countString} dni} other {{countString} dni}}"
-
-#: src/lib/utils.ts
-msgid "{count, plural, one {{countString} hour} other {{countString} hours}}"
-msgstr "{count, plural, one {{countString} ura} two {{countString} uri} few {{countString} ur} other {{countString} ur}}"
-
-#: src/lib/utils.ts
-msgid "{count, plural, one {{countString} minute} few {{countString} minutes} many {{countString} minutes} other {{countString} minutes}}"
-msgstr "{count, plural, one {{countString} minuta} few {{countString} minuti} many {{countString} minut} other {{countString} minut}}"
+#: src/components/containers-table/containers-table-columns.tsx
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "{count, plural, one {# system} other {# systems}}"
+msgstr "{count, plural, one {# sistem} two {# sistema} few {# sistemi} other {# sistemov}}"
 
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "{daysLeft, plural, one {# day} other {# days}}"
@@ -73,9 +68,29 @@ msgstr "{daysLeft, plural, one {# dan} two {# dneva} few {# dnevi} other {# dni}
 msgid "{diskName} I/O"
 msgstr "V/I za {diskName}"
 
+#: src/components/tags/tag-group-label.tsx
+msgid "{down} down"
+msgstr "Nedelujoči: {down}"
+
+#: src/components/gpu-status-table.tsx
+msgid "{free} / {total} free"
+msgstr ""
+
+#: src/components/systems-table/systems-table-columns.tsx
+msgid "{n, plural, one {# container with issues} other {# containers with issues}}"
+msgstr "{n, plural, one {# vsebnik s težavami} two {# vsebnika s težavami} few {# vsebniki s težavami} other {# vsebnikov s težavami}}"
+
+#: src/components/systems-table/systems-table-columns.tsx
+msgid "{n, plural, one {# container} other {# containers}}"
+msgstr "{n, plural, one {# vsebnik} two {# vsebnika} few {# vsebniki} other {# vsebnikov}}"
+
 #: src/components/systems-table/systems-table-columns.tsx
 msgid "{numFailed, plural, one {# failed service} other {# failed services}}"
 msgstr "{numFailed, plural, one {# neuspela storitev} two {# neuspeli storitvi} few {# neuspele storitve} other {# neuspelih storitev}}"
+
+#: src/components/tags/tag-group-label.tsx
+msgid "{paused} paused"
+msgstr "Zaustavljeni: {paused}"
 
 #: src/components/active-alerts.tsx
 msgid "{systemCount, plural, one {Across # system} other {Across # systems}}"
@@ -93,48 +108,36 @@ msgstr "{total, plural, one {# posodobitev} two {# posodobitvi} few {# posodobit
 msgid "{totalCount, plural, one {# service} other {# services}}"
 msgstr "{totalCount, plural, one {# storitev} two {# storitvi} few {# storitve} other {# storitev}}"
 
+#: src/components/tags/tag-group-label.tsx
+msgid "{up} up"
+msgstr "Delujoči: {up}"
+
 #: src/components/alerts-history-columns.tsx
 msgid "{value, plural, one {# day} other {# days}}"
 msgstr "{value, plural, one {# dan} two {# dneva} few {# dni} other {# dni}}"
-
-#: src/lib/utils.ts
-msgid "1 hour"
-msgstr "1 ura"
 
 #. Load average
 #: src/components/routes/system/charts/load-average-chart.tsx
 msgid "1 min"
 msgstr "1 min"
 
-#: src/lib/utils.ts
-msgid "1 minute"
-msgstr "1 minuta"
-
-#: src/lib/utils.ts
-msgid "1 week"
-msgstr "1 teden"
-
-#: src/lib/utils.ts
-msgid "12 hours"
-msgstr "12 ur"
-
 #. Load average
 #: src/components/routes/system/charts/load-average-chart.tsx
 msgid "15 min"
 msgstr "15 min"
 
-#: src/lib/utils.ts
-msgid "24 hours"
-msgstr "24 ur"
-
-#: src/lib/utils.ts
-msgid "30 days"
-msgstr "30 dni"
-
 #. Load average
 #: src/components/routes/system/charts/load-average-chart.tsx
 msgid "5 min"
 msgstr "5 min"
+
+#: src/components/network-monitors-table/monitor-dialog.tsx
+msgid "A monitor with this name already exists on this system."
+msgstr "Monitor s tem imenom v tem sistemu že obstaja."
+
+#: src/components/network-monitors-table/monitor-dialog.tsx
+msgid "Accepted status codes"
+msgstr "Sprejete kode stanja"
 
 #. Table column
 #: src/components/routes/settings/quiet-hours.tsx
@@ -170,6 +173,7 @@ msgstr "Dodaj"
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/routes/settings/quiet-hours.tsx
+#: src/components/system-actions-button.tsx
 msgid "Add {foo}"
 msgstr "Dodaj {foo}"
 
@@ -179,6 +183,10 @@ msgstr "Dodaj {foo}"
 #: src/components/navbar.tsx
 msgid "Add System"
 msgstr "Dodaj Sistemsko"
+
+#: src/components/tags/tag-input.tsx
+msgid "Add tags..."
+msgstr "Dodaj oznake..."
 
 #: src/components/routes/settings/notifications.tsx
 msgid "Add URL"
@@ -230,6 +238,15 @@ msgstr "Opozorila"
 msgid "All Containers"
 msgstr "Vsi kontejnerji"
 
+#: src/components/containers-table/system-filter.tsx
+msgid "All servers"
+msgstr ""
+
+#: src/components/routes/system/chart-card.tsx
+msgctxt "Docker stack"
+msgid "All stacks"
+msgstr "Vsi skladi"
+
 #: src/components/alerts/alerts-sheet.tsx
 #: src/components/command-palette.tsx
 #: src/components/routes/home.tsx
@@ -238,6 +255,36 @@ msgstr "Vsi kontejnerji"
 #: src/components/systems-table/systems-table.tsx
 msgid "All Systems"
 msgstr "Vsi sistemi"
+
+#: src/components/routes/gpu-power.tsx
+msgid "All time"
+msgstr ""
+
+#: src/components/routes/system/view-menu.tsx
+msgctxt "Swap chart option: whenever swap is configured"
+msgid "Always"
+msgstr "Vedno"
+
+#: src/components/routes/gpu-power.tsx
+msgid "An estimate of machine use: CPU package and GPUs only. The motherboard, memory, disks, fans and power supply losses are not included, so the use at the outlet is higher."
+msgstr ""
+
+#: src/components/systems-table/systems-table-columns.tsx
+msgid "AP · client avg"
+msgstr "AP · povprečje odjemalcev"
+
+#: src/components/routes/settings/api-keys.tsx
+msgid "API key"
+msgstr "Ključ API"
+
+#: src/components/routes/settings/api-keys.tsx
+#: src/components/routes/settings/layout.tsx
+msgid "API Keys"
+msgstr "Ključi API"
+
+#: src/components/routes/settings/api-keys.tsx
+msgid "API keys let scripts and integrations use the Beszel API as your user. A key has the same access as your account and works until it expires or is revoked."
+msgstr "Ključi API omogočajo skriptam in integracijam uporabo API-ja Beszel kot vaš uporabnik. Ključ ima enak dostop kot vaš račun in deluje, dokler ne poteče ali ni preklican."
 
 #: src/components/system-actions-button.tsx
 msgid "Are you sure you want to delete {name}?"
@@ -248,19 +295,30 @@ msgstr "Ali ste prepričani, da želite izbrisati {name}?"
 msgid "Are you sure?"
 msgstr "Ali ste prepričani?"
 
+#. Automatic tag color
+#: src/components/network-monitors-table/monitor-dialog.tsx
+#: src/components/network-monitors-table/network-monitors-columns.tsx
+#: src/components/tags/tag-color-picker.tsx
+msgid "Auto"
+msgstr "Samodejno"
+
 #: src/components/copy-to-clipboard.tsx
 msgid "Automatic copy requires a secure context."
 msgstr "Za samodejno kopiranje je potreben varen kontekst."
+
+#. Package version available to install
+#: src/components/routes/system/package-updates-table.tsx
+msgid "Available"
+msgstr "Na voljo"
 
 #: src/components/routes/system/storage-pools-table.tsx
 msgctxt "Disk space available"
 msgid "Available"
 msgstr "Na voljo"
 
-#. Package version available to install
-#: src/components/routes/system/package-updates-table.tsx
-msgid "Available"
-msgstr "Na voljo"
+#: src/components/gpu-status-table.tsx
+msgid "Available GPUs"
+msgstr ""
 
 #: src/components/routes/system/chart-card.tsx
 msgid "Average"
@@ -313,14 +371,29 @@ msgid "Average, minimum, and maximum response time"
 msgstr "Povprečni, najmanjši in največji odzivni čas"
 
 #: src/components/network-monitors-table/network-monitors-columns.tsx
-#: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "Avg 1h"
 msgstr "Povp. 1 h"
+
+#: src/components/routes/gpu-power.tsx
+msgid "Avg power"
+msgstr ""
+
+#: src/components/routes/gpu-power.tsx
+msgid "Avg utilization"
+msgstr ""
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Back"
+msgstr "Nazaj"
 
 #: src/components/command-palette.tsx
 #: src/components/navbar.tsx
 msgid "Backups"
 msgstr "Varnostne kopije"
+
+#: src/components/proxmox-table/guest-sheet.tsx
+msgid "Balloon minimum"
+msgstr "Najmanjša vrednost balloon"
 
 #: src/components/routes/system/charts/network-charts.tsx
 #: src/lib/alerts.ts
@@ -350,8 +423,8 @@ msgstr "Postalo neaktivno"
 msgid "Before"
 msgstr "Pred"
 
-#. placeholder {0}: alert.value
-#. placeholder {1}: info.unit
+#. placeholder {0}: shown.value
+#. placeholder {1}: shown.unit
 #. placeholder {2}: alert.min
 #: src/components/active-alerts.tsx
 msgid "Below {0}{1} in last {2, plural, one {# minute} other {# minutes}}"
@@ -387,6 +460,19 @@ msgstr "Množično dodajanje"
 msgid "Bulk Add {foo}"
 msgstr "Množično dodajanje {foo}"
 
+#: src/components/routes/gpu-power.tsx
+msgid "By device"
+msgstr ""
+
+#: src/components/routes/gpu-power.tsx
+msgid "By server"
+msgstr ""
+
+#: src/components/routes/system/view-menu.tsx
+msgctxt "Container colors option: ranked by usage"
+msgid "By usage"
+msgstr "Po porabi"
+
 #: src/components/routes/settings/general.tsx
 #: src/components/routes/settings/general.tsx
 msgid "Bytes (KB/s, MB/s, GB/s)"
@@ -410,8 +496,11 @@ msgstr "Lahko ustavi"
 
 #: src/components/network-monitors-table/network-monitors-table.tsx
 #: src/components/routes/settings/alerts-history-data-table.tsx
+#: src/components/routes/settings/api-keys.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/system-actions-button.tsx
+#: src/components/tags/manage-tags-dialog.tsx
+#: src/components/tags/manage-tags-dialog.tsx
 msgid "Cancel"
 msgstr "Prekliči"
 
@@ -432,7 +521,6 @@ msgstr "Pozor - možna izguba podatkov"
 msgid "Celsius (°C)"
 msgstr "Celzija (°C)"
 
-#: src/components/network-monitors-table/network-monitors-columns.tsx
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "Certificate"
 msgstr "Certifikat"
@@ -475,7 +563,7 @@ msgstr "Polni se"
 msgid "Chart options"
 msgstr "Možnosti grafikona"
 
-#: src/components/routes/system/info-bar.tsx
+#: src/components/routes/system/view-menu.tsx
 msgid "Chart width"
 msgstr "Širina grafikona"
 
@@ -484,6 +572,7 @@ msgid "Check {email} for a reset link."
 msgstr "Preverite {email} za povezavo za ponastavitev."
 
 #: src/components/routes/settings/layout.tsx
+#: src/components/tags/manage-tags-dialog.tsx
 msgid "Check logs for more details."
 msgstr "Za več podrobnosti preverite dnevnike."
 
@@ -500,17 +589,19 @@ msgstr "Preverite storitev obveščanja"
 msgid "Checked {0}"
 msgstr "Preverjeno {0}"
 
+#: src/components/network-monitors-table/monitor-dialog.tsx
+msgid "Checks that an {recordType} record exists."
+msgstr "Preveri, ali obstaja zapis {recordType}."
+
 #: src/components/routes/system/storage-pools-table.tsx
 msgid "Checksum errors"
 msgstr "Napake kontrolne vsote"
 
-#: src/components/containers-table/containers-table.tsx
-#: src/components/network-monitors-table/network-monitors-table.tsx
-#: src/components/routes/system/package-updates-table.tsx
-#: src/components/routes/system/smart-table.tsx
+#: src/components/containers-table/system-filter.tsx
 #: src/components/routes/system/storage-pools-table.tsx
-#: src/components/routes/system/storage-pools-table.tsx
-#: src/components/systems-table/systems-table.tsx
+#: src/components/ui/data-table-selection.tsx
+#: src/components/ui/data-table-selection.tsx
+#: src/components/ui/data-table-settings.tsx
 msgid "Clear"
 msgstr "Počisti"
 
@@ -525,6 +616,11 @@ msgstr "Počisti zadetke"
 #: src/components/containers-table/containers-table.tsx
 msgid "Clear search"
 msgstr ""
+
+#: src/components/tags/tag-filter-menu.tsx
+#: src/components/tags/tag-filter-menu.tsx
+msgid "Clear tag filter"
+msgstr "Počisti filter oznak"
 
 #: src/components/containers-table/containers-table.tsx
 msgid "Click on a container to view more information."
@@ -542,9 +638,17 @@ msgstr "Kliknite pool za ogled podrobnosti o vdev in dataset."
 msgid "Click on a system to view more information."
 msgstr "Kliknite na sistem za več informacij."
 
+#: src/components/proxmox-table/proxmox-table.tsx
+msgid "Click on a VM or container to view more information."
+msgstr "Kliknite VM ali vsebnik za več informacij."
+
 #: src/components/ui/input-copy.tsx
 msgid "Click to copy"
 msgstr "Klikni za kopiranje"
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Color"
+msgstr "Barva"
 
 #: src/components/login/forgot-pass-form.tsx
 #: src/components/login/forgot-pass-form.tsx
@@ -558,6 +662,15 @@ msgstr "Primerjaj z drugimi sistemi"
 #: src/components/network-monitors-table/network-monitors-table.tsx
 msgid "Compare with other targets"
 msgstr "Primerjaj z drugimi cilji"
+
+#: src/components/proxmox-table/guest-sheet.tsx
+#: src/components/proxmox-table/guest-sheet.tsx
+msgid "Configuration"
+msgstr "Konfiguracija"
+
+#: src/components/proxmox-table/guest-sheet.tsx
+msgid "Configuration unavailable"
+msgstr "Konfiguracija ni na voljo"
 
 #: src/components/routes/settings/notifications.tsx
 msgid "Configure how you receive alert notifications."
@@ -580,9 +693,18 @@ msgstr "Konflikti"
 msgid "Connection is down"
 msgstr "Povezava je prekinjena"
 
+#: src/components/routes/system/view-menu.tsx
+msgctxt "Container colors option: same color in every chart"
+msgid "Consistent"
+msgstr "Dosledne"
+
 #: src/lib/alerts.ts
 msgid "Container"
 msgstr "Vsebnik"
+
+#: src/components/routes/system/view-menu.tsx
+msgid "Container colors"
+msgstr "Barve vsebnikov"
 
 #: src/lib/alerts.ts
 msgid "Container Health"
@@ -593,6 +715,7 @@ msgid "Container not found"
 msgstr ""
 
 #: src/components/routes/system.tsx
+#: src/components/systems-table/systems-table-columns.tsx
 msgid "Containers"
 msgstr "Vsebniki"
 
@@ -661,6 +784,10 @@ msgstr "Kopirajte namestitveni ukaz za agenta spodaj ali registrirajte agente sa
 msgid "Copy the<0>docker-compose.yml</0> content for the agent below, or register agents automatically with a <1>universal token</1>."
 msgstr "Kopirajte<0>docker-compose.yml</0> vsebino za agenta spodaj ali registrirajte agente samodejno z <1>univerzalnim žetonom</1>."
 
+#: src/components/routes/settings/api-keys.tsx
+msgid "Copy this key now. It won't be shown again."
+msgstr "Ta ključ kopirajte zdaj. Ne bo več prikazan."
+
 #: src/components/token-value.tsx
 #: src/components/token-value.tsx
 msgid "Copy token"
@@ -675,7 +802,28 @@ msgctxt "Core system metrics"
 msgid "Core"
 msgstr "Jedro"
 
+#: src/components/containers-table/containers-table.tsx
+msgid "Could not load container details. The container may have been removed."
+msgstr ""
+
+#: src/components/containers-table/containers-table.tsx
+msgid "Could not load logs. The container may have been removed."
+msgstr ""
+
+#: src/components/routes/system/charts/network-errors-chart.tsx
+msgid "Count per interface since the previous data point"
+msgstr "Število na vmesnik od prejšnje podatkovne točke"
+
+#: src/components/routes/gpu-power.tsx
+msgid "Coverage"
+msgstr ""
+
+#: src/components/routes/gpu-power.tsx
+msgid "Coverage is the share of the time the device was reporting. Lower values mean the server or agent was offline for part of the period."
+msgstr ""
+
 #: src/components/containers-table/containers-table-columns.tsx
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 #: src/components/systemd-table/systemd-table-columns.tsx
 #: src/components/systems-table/systems-table-columns.tsx
 msgid "CPU"
@@ -689,9 +837,18 @@ msgstr "CPU jedra"
 msgid "CPU I/O Wait"
 msgstr "Čakanje CPU na V/I (IOWait)"
 
+#: src/components/routes/gpu-power.tsx
+msgid "CPU package"
+msgstr ""
+
 #: src/components/systemd-table/systemd-table-columns.tsx
 msgid "CPU Peak"
 msgstr "Vrhunec CPU"
+
+#. placeholder {0}: data.cpuStart
+#: src/components/routes/gpu-power.tsx
+msgid "CPU power is recorded from {0}."
+msgstr ""
 
 #: src/lib/alerts.ts
 msgid "CPU Steal Time"
@@ -712,6 +869,18 @@ msgstr "Razčlenitev časa CPU"
 msgid "CPU Usage"
 msgstr "CPU poraba"
 
+#: src/components/routes/system/charts/proxmox-charts.tsx
+msgid "CPU utilization of VMs and LXC containers"
+msgstr "Izkoriščenost CPU navideznih strojev in vsebnikov LXC"
+
+#: src/components/routes/gpu-power.tsx
+msgid "CPU vs GPU"
+msgstr ""
+
+#: src/components/routes/system/view-menu.tsx
+msgid "CPU Y-axis scale"
+msgstr "Merilo osi Y za CPU"
+
 #: src/components/routes/settings/quiet-hours.tsx
 msgid "Create"
 msgstr "Ustvari"
@@ -719,6 +888,11 @@ msgstr "Ustvari"
 #: src/components/login/auth-form.tsx
 msgid "Create account"
 msgstr "Ustvari račun"
+
+#: src/components/routes/settings/api-keys.tsx
+#: src/components/routes/settings/api-keys.tsx
+msgid "Create API key"
+msgstr "Ustvari ključ API"
 
 #. Context: date created
 #: src/components/alerts-history-columns.tsx
@@ -775,7 +949,19 @@ msgstr "Cikli"
 msgid "Daily"
 msgstr "Dnevno"
 
-#: src/components/routes/system/info-bar.tsx
+#: src/components/routes/gpu-power.tsx
+msgid "Daily average"
+msgstr ""
+
+#: src/components/routes/gpu-power.tsx
+msgid "Daily energy (kWh)"
+msgstr ""
+
+#: src/components/routes/gpu-power.tsx
+msgid "Daily energy use of every GPU and CPU package, kept permanently. Days follow the hub's time zone."
+msgstr ""
+
+#: src/components/routes/system/view-menu.tsx
 msgctxt "Default system layout option"
 msgid "Default"
 msgstr "Privzeto"
@@ -785,12 +971,19 @@ msgid "Default time period"
 msgstr "Privzeto časovno obdobje"
 
 #: src/components/network-monitors-table/network-monitors-columns.tsx
+#: src/components/network-monitors-table/network-monitors-table.tsx
 #: src/components/routes/settings/alerts-history-data-table.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/routes/system/smart-table.tsx
 #: src/components/system-actions-button.tsx
+#: src/components/tags/manage-tags-dialog.tsx
 msgid "Delete"
 msgstr "Izbriši"
+
+#. placeholder {0}: tag.name
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Delete {0}"
+msgstr "Izbriši {0}"
 
 #: src/components/routes/settings/tokens-fingerprints.tsx
 msgid "Delete fingerprint"
@@ -804,19 +997,47 @@ msgstr "Opis"
 msgid "Detail"
 msgstr "Podrobnost"
 
+#: src/components/routes/gpu-power.tsx
 #: src/components/routes/system/smart-table.tsx
 msgid "Device"
 msgstr "Naprava"
+
+#: src/components/routes/system/charts/network-errors-chart.tsx
+msgid "Discards Received"
+msgstr "Zavrženi prejeti"
+
+#: src/components/routes/system/charts/network-errors-chart.tsx
+msgid "Discards Sent"
+msgstr "Zavrženi poslani"
 
 #. Context: Battery state
 #: src/lib/i18n.ts
 msgid "Discharging"
 msgstr "Prazni se"
 
+#: src/components/proxmox-table/guest-sheet.tsx
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 #: src/components/routes/system.tsx
 #: src/components/systems-table/systems-table-columns.tsx
 msgid "Disk"
 msgstr "Disk"
+
+#: src/components/proxmox-table/proxmox-table-columns.tsx
+msgid "Disk I/O"
+msgstr ""
+
+#: src/components/containers-table/containers-table-columns.tsx
+msgid "Disk Read"
+msgstr "Branje z diska"
+
+#: src/components/routes/system.tsx
+#: src/components/routes/system.tsx
+msgid "Disk throughput of containers"
+msgstr "Prepustnost diska vsebnikov"
+
+#: src/components/routes/system/charts/proxmox-charts.tsx
+msgid "Disk throughput of VMs and LXC containers"
+msgstr "Prepustnost diska navideznih strojev in vsebnikov LXC"
 
 #: src/components/routes/settings/general.tsx
 msgid "Disk unit"
@@ -831,12 +1052,19 @@ msgstr "Poraba diska"
 msgid "Disk usage of {extraFsName}"
 msgstr "Poraba diska za {extraFsName}"
 
+#: src/components/containers-table/containers-table-columns.tsx
+msgid "Disk Write"
+msgstr "Pisanje na disk"
+
 #: src/components/alert-banner-sheet.tsx
-#: src/components/alert-banner-sheet.tsx
+#: src/components/ui/dialog.tsx
+#: src/components/ui/fullscreen-content-dialog.tsx
+#: src/components/ui/sheet.tsx
+#: src/components/ui/toast.tsx
 msgid "Dismiss"
 msgstr "Opusti"
 
-#: src/components/routes/system/info-bar.tsx
+#: src/components/routes/system/view-menu.tsx
 msgctxt "Layout display options"
 msgid "Display"
 msgstr "Zaslon"
@@ -848,6 +1076,11 @@ msgstr "Strežnik DNS"
 #: src/components/routes/system/charts/cpu-charts.tsx
 msgid "Docker CPU Usage"
 msgstr "Docker CPU poraba"
+
+#: src/components/routes/system.tsx
+#: src/components/routes/system.tsx
+msgid "Docker Disk I/O"
+msgstr "Docker I/O diska"
 
 #: src/components/routes/system/charts/memory-charts.tsx
 msgid "Docker Memory Usage"
@@ -882,6 +1115,10 @@ msgstr "Prenesi"
 msgid "Duration"
 msgstr "Trajanje"
 
+#: src/components/routes/system/view-menu.tsx
+msgid "Dynamic"
+msgstr "Dinamično"
+
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/system-actions-button.tsx
@@ -890,12 +1127,17 @@ msgstr "Uredi"
 
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/routes/settings/quiet-hours.tsx
+#: src/components/tags/manage-tags-dialog.tsx
 msgid "Edit {foo}"
 msgstr "Uredi {foo}"
 
 #: src/components/add-system.tsx
 msgid "Edit System"
 msgstr "Uredi Sistemsko"
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Edit tag"
+msgstr "Uredi oznako"
 
 #: src/components/login/auth-form.tsx
 #: src/components/login/forgot-pass-form.tsx
@@ -925,6 +1167,10 @@ msgstr "URL končne točke"
 msgid "Endpoint URL to ping (required)"
 msgstr "URL končne točke za ping (zahtevano)"
 
+#: src/components/routes/gpu-power.tsx
+msgid "Energy"
+msgstr ""
+
 #: src/components/network-monitors-table/monitor-dialog.tsx
 msgid "Enter a domain name to look up. Put the resolver's IP in DNS Server."
 msgstr "Vnesite domensko ime za poizvedbo. IP razreševalnika vpišite v polje Strežnik DNS."
@@ -949,7 +1195,9 @@ msgstr "Prehodni"
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/network-monitors-table/network-monitors-table.tsx
 #: src/components/network-monitors-table/network-monitors-table.tsx
+#: src/components/proxmox-table/guest-sheet.tsx
 #: src/components/routes/settings/alerts-history-data-table.tsx
+#: src/components/routes/settings/api-keys.tsx
 #: src/components/routes/settings/config-yaml.tsx
 #: src/components/routes/settings/heartbeat.tsx
 #: src/components/routes/settings/heartbeat.tsx
@@ -962,12 +1210,29 @@ msgstr "Prehodni"
 msgid "Error"
 msgstr "Napaka"
 
+#: src/components/routes/system/charts/network-errors-chart.tsx
+msgid "Errors Received"
+msgstr "Napake pri prejemu"
+
+#: src/components/routes/system/charts/network-errors-chart.tsx
+msgid "Errors Sent"
+msgstr "Napake pri pošiljanju"
+
+#. TCP connection state
+#: src/components/routes/system/charts/tcp-connections-chart.tsx
+msgid "Established"
+msgstr "Vzpostavljene"
+
+#: src/components/routes/gpu-power.tsx
+msgid "Estimated: filled in from older averaged statistics, so peaks and short gaps are not reflected."
+msgstr ""
+
 #: src/components/routes/settings/heartbeat.tsx
 msgid "Example:"
 msgstr "Primer:"
 
-#. placeholder {0}: alert.value
-#. placeholder {1}: info.unit
+#. placeholder {0}: shown.value
+#. placeholder {1}: shown.unit
 #. placeholder {2}: alert.min
 #: src/components/active-alerts.tsx
 msgid "Exceeds {0}{1} in last {2, plural, one {# minute} other {# minutes}}"
@@ -981,6 +1246,10 @@ msgstr "Glavni PID izvajanja"
 msgid "Existing systems not defined in <0>config.yml</0> will be deleted. Please make regular backups."
 msgstr "Obstoječi sistemi, ki niso definirani v <0>config.yml</0>, bodo izbrisani. Prosimo, naredite redne varnostne kopije."
 
+#: src/components/tags/tag-input.tsx
+msgid "Existing:"
+msgstr "Obstoječe:"
+
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Exited active"
 msgstr "Izhod aktivno"
@@ -989,6 +1258,14 @@ msgstr "Izhod aktivno"
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "Expired"
 msgstr "Poteklo"
+
+#: src/components/routes/settings/api-keys.tsx
+msgid "Expires {expires}"
+msgstr "Poteče {expires}"
+
+#: src/components/routes/settings/api-keys.tsx
+msgid "Expires after"
+msgstr "Poteče po"
 
 #: src/components/routes/settings/tokens-fingerprints.tsx
 msgid "Expires after one hour or on hub restart."
@@ -1030,6 +1307,10 @@ msgstr "Preverjanje pristnosti ni uspelo"
 msgid "Failed to delete monitors."
 msgstr "Brisanje monitorjev ni uspelo."
 
+#: src/components/proxmox-table/guest-sheet.tsx
+msgid "Failed to load guest details"
+msgstr "Podrobnosti gosta ni bilo mogoče naložiti"
+
 #: src/components/systemd-table/systemd-table.tsx
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Failed to load logs."
@@ -1044,6 +1325,10 @@ msgstr "Nalaganje posodobitev paketov ni uspelo"
 #: src/components/routes/settings/quiet-hours.tsx
 msgid "Failed to save settings"
 msgstr "Shranjevanje nastavitev ni uspelo"
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Failed to save tag"
+msgstr "Shranjevanje oznake ni uspelo"
 
 #: src/components/routes/settings/heartbeat.tsx
 msgid "Failed to send heartbeat"
@@ -1066,20 +1351,25 @@ msgstr "Posodabljanje monitorjev ni uspelo."
 msgid "Failed: {0}"
 msgstr "Neuspešno: {0}"
 
+#: src/components/gpu-status-table.tsx
+msgid "Fan speed"
+msgstr ""
+
 #: src/components/routes/system/charts/sensor-charts.tsx
 msgid "Fans"
 msgstr "Ventilatorji"
 
-#: src/components/containers-table/containers-table.tsx
-#: src/components/network-monitors-table/network-monitors-table.tsx
-#: src/components/routes/settings/alerts-history-data-table.tsx
+#: src/components/containers-table/system-filter.tsx
+msgid "Filter by server"
+msgstr ""
+
+#: src/components/tags/tag-filter-menu.tsx
+msgid "Filter by tag"
+msgstr "Filtriraj po oznaki"
+
 #: src/components/routes/system/chart-card.tsx
-#: src/components/routes/system/package-updates-table.tsx
-#: src/components/routes/system/smart-table.tsx
 #: src/components/routes/system/storage-pools-table.tsx
-#: src/components/routes/system/storage-pools-table.tsx
-#: src/components/systemd-table/systemd-table.tsx
-#: src/components/systems-table/systems-table.tsx
+#: src/components/ui/data-table-settings.tsx
 msgid "Filter..."
 msgstr "Filtriraj..."
 
@@ -1105,6 +1395,11 @@ msgctxt "Free space"
 msgid "Free"
 msgstr "Prosto"
 
+#: src/components/gpu-status-table.tsx
+#: src/components/gpu-status-table.tsx
+msgid "Free VRAM"
+msgstr ""
+
 #: src/components/add-system.tsx
 #: src/components/routes/settings/tokens-fingerprints.tsx
 msgctxt "Button to copy install command"
@@ -1112,11 +1407,12 @@ msgid "FreeBSD command"
 msgstr "Ukaz FreeBSD"
 
 #. Context: Battery state
-#: src/components/routes/system/info-bar.tsx
+#: src/components/routes/system/view-menu.tsx
 #: src/lib/i18n.ts
 msgid "Full"
 msgstr "Polna"
 
+#: src/components/containers-table/containers-table.tsx
 #: src/components/containers-table/containers-table.tsx
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Fullscreen"
@@ -1156,10 +1452,29 @@ msgstr "Poraba GPU"
 msgid "GPU Util"
 msgstr ""
 
-#: src/components/routes/system/info-bar.tsx
+#: src/components/tags/tag-color-picker.tsx
+msgid "Green"
+msgstr "Zelena"
+
+#: src/components/routes/system/view-menu.tsx
 #: src/components/systems-table/systems-table.tsx
 msgid "Grid"
 msgstr "Mreža"
+
+#: src/components/containers-table/containers-table.tsx
+#: src/components/network-monitors-table/network-monitors-table.tsx
+#: src/components/routes/system/smart-table.tsx
+msgid "Group By"
+msgstr "Združi po"
+
+#: src/components/systems-table/systems-table.tsx
+msgid "Group by tag"
+msgstr "Združi po oznakah"
+
+#: src/components/gpu-status-table.tsx
+msgctxt "Container ports"
+msgid "Head node: {head}"
+msgstr ""
 
 #: src/components/containers-table/containers-table-columns.tsx
 #: src/components/routes/system/storage-pools-table.tsx
@@ -1178,6 +1493,11 @@ msgstr "Spremljanje srčnega utripa"
 msgid "Heartbeat sent successfully"
 msgstr "Srčni utrip uspešno poslan"
 
+#: src/components/routes/system/package-updates-table.tsx
+#: src/components/routes/system/package-updates-table.tsx
+msgid "Held back by a phased rollout."
+msgstr "Zadržano zaradi postopnega uvajanja."
+
 #: src/components/logs-display.tsx
 msgid "Hide timestamps"
 msgstr "Skrij časovne žige"
@@ -1186,6 +1506,14 @@ msgstr "Skrij časovne žige"
 #: src/components/token-value.tsx
 msgid "Hide token"
 msgstr "Skrij žeton"
+
+#: src/components/proxmox-table/guest-sheet.tsx
+msgid "High availability"
+msgstr "Visoka razpoložljivost"
+
+#: src/components/routes/gpu-power.tsx
+msgid "Highest day"
+msgstr ""
 
 #: src/components/add-system.tsx
 #: src/components/routes/settings/tokens-fingerprints.tsx
@@ -1196,6 +1524,15 @@ msgstr "Ukaz Homebrew"
 #: src/components/add-system.tsx
 msgid "Host / IP"
 msgstr "Gostitelj / IP"
+
+#: src/components/gpu-status-table.tsx
+msgctxt "Container ports"
+msgid "Host ports only (older agent)"
+msgstr ""
+
+#: src/components/proxmox-table/guest-sheet.tsx
+msgid "Hostname"
+msgstr "Ime gostitelja"
 
 #: src/components/routes/settings/heartbeat.tsx
 msgid "HTTP Method"
@@ -1225,6 +1562,10 @@ msgstr "I/O izkoriščenost"
 msgid "Idle"
 msgstr "Neaktivna"
 
+#: src/components/gpu-status-table.tsx
+msgid "Idle, memory held"
+msgstr ""
+
 #: src/components/login/forgot-pass-form.tsx
 msgid "If you've lost the password to your admin account, you may reset it using the following command."
 msgstr "Če ste izgubili geslo za svoj skrbniški račun, ga lahko ponastavite z naslednjim ukazom."
@@ -1244,11 +1585,32 @@ msgctxt "Docker image"
 msgid "Image update available"
 msgstr "Na voljo je posodobitev slike"
 
+#: src/components/gpu-status-table.tsx
+msgid "In use"
+msgstr ""
+
 #: src/components/routes/settings/quiet-hours.tsx
 msgid "Inactive"
 msgstr "Neaktivno"
 
-#: src/components/network-monitors-table/network-monitors-columns.tsx
+#: src/components/tags/tag-color-picker.tsx
+msgid "Indigo"
+msgstr "Indigo barva"
+
+#: src/components/routes/system/charts/disk-charts.tsx
+#: src/lib/alerts.ts
+msgid "Inode Usage"
+msgstr "Poraba inodov"
+
+#: src/components/routes/system/charts/disk-charts.tsx
+msgid "Inode usage of {extraFsName}"
+msgstr "Poraba inodov na {extraFsName}"
+
+#: src/components/routes/system/charts/disk-charts.tsx
+#: src/components/routes/system/charts/disk-charts.tsx
+msgid "Inodes"
+msgstr "Inodi"
+
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 #: src/components/routes/settings/heartbeat.tsx
 msgid "Interval"
@@ -1262,6 +1624,11 @@ msgstr "Interval (sekunde)"
 msgid "Invalid email address."
 msgstr "Napačen e-poštni naslov."
 
+#: src/components/network-monitors-table/monitor-dialog.tsx
+#: src/components/network-monitors-table/network-monitors-columns.tsx
+msgid "IP Version"
+msgstr "Različica IP"
+
 #: src/components/gpu-status-table.tsx
 msgid "It may have stopped or been removed since this GPU snapshot was taken."
 msgstr ""
@@ -1269,6 +1636,38 @@ msgstr ""
 #: src/components/routes/settings/general.tsx
 msgid "Language"
 msgstr "Jezik"
+
+#: src/components/routes/gpu-power.tsx
+msgid "Last 30 days"
+msgstr ""
+
+#: src/components/routes/gpu-power.tsx
+msgid "Last 7 days"
+msgstr ""
+
+#: src/components/routes/gpu-power.tsx
+msgid "Last 90 days"
+msgstr ""
+
+#: src/components/systemd-table/systemd-table.tsx
+msgid "Last duration"
+msgstr "Zadnje trajanje"
+
+#: src/components/systemd-table/systemd-table.tsx
+msgid "Last result"
+msgstr "Zadnji rezultat"
+
+#: src/components/systemd-table/systemd-table.tsx
+msgid "Last run"
+msgstr "Zadnji zagon"
+
+#: src/components/systems-table/systems-table-columns.tsx
+msgid "Last Seen"
+msgstr "Nazadnje viden"
+
+#: src/components/routes/gpu-power.tsx
+msgid "Last year"
+msgstr ""
 
 #: src/components/systems-table/systems-table.tsx
 msgid "Layout"
@@ -1286,6 +1685,21 @@ msgstr "Življenjski cikel"
 #: src/components/systemd-table/systemd-table.tsx
 msgid "limit"
 msgstr "omejitev"
+
+#: src/components/routes/system/view-menu.tsx
+msgctxt "Sync charts option: vertical line only"
+msgid "Line"
+msgstr "Črta"
+
+#: src/components/gpu-status-table.tsx
+msgctxt "Container ports"
+msgid "listen"
+msgstr ""
+
+#: src/components/gpu-status-table.tsx
+msgctxt "Container ports"
+msgid "Listening on the host network"
+msgstr ""
 
 #: src/components/routes/system/charts/load-average-chart.tsx
 msgid "Load Average"
@@ -1312,10 +1726,16 @@ msgstr "Povpr. obrem."
 msgid "Load state"
 msgstr "Stanje nalaganja"
 
+#: src/components/proxmox-table/guest-sheet.tsx
+#: src/components/routes/gpu-power.tsx
 #: src/components/systemd-table/systemd-table.tsx
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Loading..."
 msgstr "Nalaganje..."
+
+#: src/components/proxmox-table/guest-sheet.tsx
+msgid "Lock"
+msgstr "Zaklep"
 
 #: src/components/navbar.tsx
 #: src/components/navbar.tsx
@@ -1349,13 +1769,16 @@ msgid "Loss"
 msgstr "Izguba"
 
 #: src/components/network-monitors-table/network-monitors-columns.tsx
-#: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "Loss 1h"
 msgstr "Izguba 1 h"
 
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Main PID"
 msgstr "Glavni PID"
+
+#: src/components/containers-table/containers-table-columns.tsx
+msgid "Main process PID, as the host sees it"
+msgstr ""
 
 #. Package version
 #: src/components/routes/system/package-updates-table.tsx
@@ -1365,6 +1788,12 @@ msgstr "Večja"
 #: src/components/routes/settings/layout.tsx
 msgid "Manage display and notification preferences."
 msgstr "Upravljajte nastavitve prikaza in obvestil."
+
+#: src/components/tags/manage-tags-dialog.tsx
+#: src/components/tags/tag-filter-menu.tsx
+#: src/components/tags/tag-filter-menu.tsx
+msgid "Manage tags"
+msgstr "Upravljanje oznak"
 
 #: src/components/add-system.tsx
 #: src/components/routes/settings/tokens-fingerprints.tsx
@@ -1377,17 +1806,24 @@ msgid "Max 1 min"
 msgstr "Največ 1 min"
 
 #: src/components/network-monitors-table/network-monitors-columns.tsx
-#: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "Max 1h"
 msgstr "Najv. 1 h"
 
 #: src/components/containers-table/containers-table-columns.tsx
+#: src/components/gpu-status-table.tsx
+#: src/components/gpu-status-table.tsx
+#: src/components/proxmox-table/guest-sheet.tsx
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 #: src/components/routes/system/info-bar.tsx
 #: src/components/systemd-table/systemd-table-columns.tsx
 #: src/components/systemd-table/systemd-table.tsx
 #: src/components/systems-table/systems-table-columns.tsx
 msgid "Memory"
 msgstr "Pomnilnik"
+
+#: src/components/routes/system/view-menu.tsx
+msgid "Memory and disk usage"
+msgstr "Poraba pomnilnika in diska"
 
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Memory limit"
@@ -1407,7 +1843,10 @@ msgstr "Poraba pomnilnika"
 msgid "Memory usage of containers"
 msgstr "Poraba pomnilnika vsebnikov"
 
-#: src/components/network-monitors-table/network-monitors-columns.tsx
+#: src/components/routes/system/charts/proxmox-charts.tsx
+msgid "Memory usage of VMs and LXC containers"
+msgstr "Poraba pomnilnika navideznih strojev in vsebnikov LXC"
+
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "Min 1h"
 msgstr "Najm. 1 h"
@@ -1418,6 +1857,7 @@ msgid "Minor"
 msgstr "Manjša"
 
 #. Device model
+#: src/components/routes/gpu-power.tsx
 #: src/components/routes/system/smart-table.tsx
 msgid "Model"
 msgstr "Model"
@@ -1425,6 +1865,7 @@ msgstr "Model"
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/network-monitors-table/monitor-dialog.tsx
+#: src/components/system-actions-button.tsx
 msgid "Monitor"
 msgstr "Monitor"
 
@@ -1432,26 +1873,45 @@ msgstr "Monitor"
 msgid "Monitors created"
 msgstr "Monitorji ustvarjeni"
 
+#: src/components/gpu-status-table.tsx
+msgid "Most free VRAM on a single GPU"
+msgstr ""
+
 #: src/components/routes/system/storage-pools-table.tsx
 msgid "Mountpoint"
 msgstr "Točka priklopa"
 
+#: src/components/routes/system/view-menu.tsx
+msgid "Mouseover sync"
+msgstr "Sinhronizacija ob prehodu miške"
+
 #: src/components/add-system.tsx
 #: src/components/alerts-history-columns.tsx
 #: src/components/containers-table/containers-table-columns.tsx
+#: src/components/network-monitors-table/monitor-dialog.tsx
+#: src/components/network-monitors-table/network-monitors-columns.tsx
+#: src/components/network-monitors-table/network-monitors-table.tsx
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 #: src/components/systemd-table/systemd-table-columns.tsx
 #: src/components/systemd-table/systemd-table.tsx
+#: src/components/tags/manage-tags-dialog.tsx
 msgid "Name"
 msgstr "Naziv"
 
 #: src/components/containers-table/containers-table-columns.tsx
-#: src/components/systems-table/systems-table-columns.tsx
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 msgid "Net"
 msgstr "Mreža"
 
 #: src/components/routes/system.tsx
+#: src/components/systems-table/systems-table-columns.tsx
 msgid "Network"
 msgstr "Omrežje"
+
+#: src/components/routes/system/charts/network-errors-chart.tsx
+#: src/components/routes/system/charts/network-errors-chart.tsx
+msgid "Network Errors & Discards"
+msgstr "Omrežne napake in zavrženi paketi"
 
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/network-monitors-table/monitor-dialog.tsx
@@ -1483,14 +1943,31 @@ msgstr "Omrežni promet vsebnikov"
 msgid "Network traffic of public interfaces"
 msgstr "Omrežni promet javnih vmesnikov"
 
+#: src/components/routes/system/charts/proxmox-charts.tsx
+msgid "Network traffic of VMs and LXC containers"
+msgstr "Omrežni promet navideznih strojev in vsebnikov LXC"
+
 #. Context: Bytes or bits
 #: src/components/routes/settings/general.tsx
 msgid "Network unit"
 msgstr "Enota omrežja"
 
+#: src/components/routes/settings/api-keys.tsx
+msgid "Never"
+msgstr "Nikoli"
+
+#: src/components/tags/manage-tags-dialog.tsx
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "New tag"
+msgstr "Nova oznaka"
+
 #: src/components/containers-table/containers-table.tsx
 msgid "Next match"
 msgstr ""
+
+#: src/components/systemd-table/systemd-table.tsx
+msgid "Next run"
+msgstr "Naslednji zagon"
 
 #: src/components/systemd-table/systemd-table.tsx
 #: src/components/systemd-table/systemd-table.tsx
@@ -1502,9 +1979,17 @@ msgstr "Ne"
 msgid "No detail data for this pool."
 msgstr "Za ta pool ni podrobnih podatkov."
 
+#: src/components/proxmox-table/proxmox-table.tsx
+msgid "No guests found."
+msgstr "Ni najdenih gostov."
+
 #: src/components/systemd-table/systemd-table.tsx
 msgid "No logs found."
 msgstr "Ni najdenih dnevnikov."
+
+#: src/components/routes/gpu-power.tsx
+msgid "No power data yet."
+msgstr ""
 
 #: src/components/command-palette.tsx
 #: src/components/systemd-table/systemd-table.tsx
@@ -1515,6 +2000,7 @@ msgstr "Ni rezultatov."
 #: src/components/containers-table/containers-table.tsx
 #: src/components/containers-table/containers-table.tsx
 #: src/components/network-monitors-table/network-monitors-table.tsx
+#: src/components/proxmox-table/proxmox-table.tsx
 #: src/components/routes/settings/alerts-history-data-table.tsx
 #: src/components/routes/system/package-updates-table.tsx
 #: src/components/routes/system/smart-table.tsx
@@ -1526,11 +2012,25 @@ msgstr "Ni rezultatov."
 msgid "No S.M.A.R.T. attributes available for this device."
 msgstr "Za to napravo ni na voljo atributov S.M.A.R.T."
 
+#: src/components/routes/system/chart-card.tsx
+msgctxt "Docker stack"
+msgid "No stacks found."
+msgstr "Ni najdenih skladov."
+
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/systems-table/systems-table.tsx
 #: src/components/systems-table/systems-table.tsx
+#: src/components/tags/manage-tags-dialog.tsx
 msgid "No systems found."
 msgstr "Ne najdem sistema."
+
+#: src/components/tags/tag-group-label.tsx
+msgid "No tags"
+msgstr "Brez oznak"
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "No tags yet. Create one, or add tags when editing a system."
+msgstr "Oznak še ni. Ustvarite oznako ali dodajte oznake pri urejanju sistema."
 
 #: src/components/network-monitors-table/monitor-dialog.tsx
 msgid "No targets found."
@@ -1539,6 +2039,26 @@ msgstr "Ni najdenih ciljev."
 #: src/components/routes/system/storage-pools-table.tsx
 msgid "None"
 msgstr "Brez"
+
+#: src/lib/alerts.ts
+msgid "Normal and security"
+msgstr "Običajne in varnostne"
+
+#: src/lib/alerts.ts
+msgid "Normal only"
+msgstr "Samo običajne"
+
+#: src/lib/alerts.ts
+msgid "Normal updates are available"
+msgstr "Na voljo so običajne posodobitve"
+
+#: src/components/gpu-status-table.tsx
+msgid "Not in use"
+msgstr ""
+
+#: src/components/proxmox-table/guest-sheet.tsx
+msgid "Notes"
+msgstr "Opombe"
 
 #: src/components/command-palette.tsx
 #: src/components/routes/settings/layout.tsx
@@ -1553,6 +2073,14 @@ msgstr "Obvestila lahko vključujejo nedavne izseke dnevnikov vsebnikov."
 #: src/components/login/auth-form.tsx
 msgid "OAuth 2 / OIDC support"
 msgstr "Podpora za OAuth 2 / OIDC"
+
+#: src/components/routes/system/view-menu.tsx
+msgid "Off"
+msgstr "Izklopljeno"
+
+#: src/components/gpu-status-table.tsx
+msgid "Offline"
+msgstr ""
 
 #: src/components/routes/settings/config-yaml.tsx
 msgid "On each restart, systems in the database will be updated to match the systems defined in the file."
@@ -1585,6 +2113,14 @@ msgstr "Enkratno"
 msgid "One-time password"
 msgstr "Enkratno geslo"
 
+#: src/lib/alerts.ts
+msgid "Only apt, dnf and zypper report security updates"
+msgstr "O varnostnih posodobitvah poročajo samo apt, dnf in zypper"
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Only you see the colors you pick."
+msgstr "Izbrane barve vidite samo vi."
+
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/routes/settings/tokens-fingerprints.tsx
@@ -1596,12 +2132,29 @@ msgid "Open menu"
 msgstr "Odpri menu"
 
 #: src/components/network-monitors-table/monitor-dialog.tsx
+msgid "Optional"
+msgstr "Neobvezno"
+
+#: src/components/network-monitors-table/monitor-dialog.tsx
+msgid "Optional. Defaults to any status code below 400."
+msgstr "Neobvezno. Privzeto katera koli koda stanja pod 400."
+
+#: src/components/network-monitors-table/monitor-dialog.tsx
 msgid "Optional. Defaults to the agent's system resolver."
 msgstr "Neobvezno. Privzeto uporabi sistemski razreševalnik agenta."
 
 #: src/components/login/auth-form.tsx
 msgid "Or continue with"
 msgstr "Ali nadaljuj z"
+
+#: src/components/tags/tag-color-picker.tsx
+msgid "Orange"
+msgstr "Oranžna"
+
+#: src/components/proxmox-table/guest-sheet.tsx
+#: src/components/systems-table/systems-table-columns.tsx
+msgid "OS"
+msgstr ""
 
 #. Package version
 #: src/components/routes/system/cpu-sheet.tsx
@@ -1619,13 +2172,28 @@ msgid "Package"
 msgstr "Paket"
 
 #: src/components/routes/system/package-updates-table.tsx
+msgid "Package details will be refreshed when the system is back online."
+msgstr "Podrobnosti paketov se osvežijo, ko bo sistem znova povezan."
+
+#: src/components/routes/system/package-updates-table.tsx
+#: src/lib/alerts.ts
 msgid "Package Updates"
 msgstr "Posodobitve paketov"
+
+#: src/lib/alerts.ts
+msgid "Package updates are available"
+msgstr "Na voljo so posodobitve paketov"
+
+#: src/components/routes/system/charts/network-errors-chart.tsx
+msgid "Packet errors and discards since the previous data point"
+msgstr "Napake in zavrženi paketi od prejšnje podatkovne točke"
 
 #: src/components/routes/system/charts/monitors-charts.tsx
 msgid "Packet loss (%)"
 msgstr "Izguba paketov (%)"
 
+#: src/components/command-palette.tsx
+#: src/components/command-palette.tsx
 #: src/components/command-palette.tsx
 #: src/components/command-palette.tsx
 #: src/components/command-palette.tsx
@@ -1674,10 +2242,12 @@ msgid "Patch"
 msgstr "Popravek"
 
 #: src/components/network-monitors-table/network-monitors-columns.tsx
+#: src/components/network-monitors-table/network-monitors-table.tsx
 #: src/components/system-actions-button.tsx
 msgid "Pause"
 msgstr "Premor"
 
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 #: src/components/systems-table/systems-table-columns.tsx
 msgid "Paused"
 msgstr "Zaustavljeno"
@@ -1690,10 +2260,19 @@ msgstr "Pavzirano za {pausedSystemsLength}"
 msgid "Payload format"
 msgstr "Oblika tovora (payload)"
 
+#: src/components/routes/gpu-power.tsx
+msgid "Peak power"
+msgstr ""
+
 #: src/components/routes/system/cpu-sheet.tsx
 #: src/components/routes/system/cpu-sheet.tsx
 msgid "Per-core average utilization"
 msgstr "Povprečna izkoriščenost na jedro"
+
+#: src/components/routes/system/view-menu.tsx
+msgctxt "Usage chart option: percent of total"
+msgid "Percent"
+msgstr "Odstotek"
 
 #: src/components/routes/system/charts/disk-charts.tsx
 msgid "Percent of time the disk is busy with I/O"
@@ -1711,6 +2290,11 @@ msgstr "Trajen"
 msgid "Persistence"
 msgstr "Vztrajnost"
 
+#. Package updates held back by a phased rollout
+#: src/components/routes/system/package-updates-table.tsx
+msgid "Phased: {phasedCount}"
+msgstr "Postopne: {phasedCount}"
+
 #: src/components/routes/system/raw-capacity-label.tsx
 msgid "Physical device space. True usable capacity is unknown. Pool disk usage alerts are disabled."
 msgstr "Fizični prostor naprave. Dejanska uporabna zmogljivost ni znana. Opozorila o uporabi diskov poola so onemogočena."
@@ -1718,6 +2302,14 @@ msgstr "Fizični prostor naprave. Dejanska uporabna zmogljivost ni znana. Opozor
 #: src/components/containers-table/containers-table-columns.tsx
 msgid "PID"
 msgstr ""
+
+#: src/components/containers-table/containers-table-columns.tsx
+msgid "PIDs of the processes using a GPU"
+msgstr ""
+
+#: src/components/tags/tag-color-picker.tsx
+msgid "Pink"
+msgstr "Roza"
 
 #: src/components/routes/settings/notifications.tsx
 msgid "Please <0>configure an SMTP server</0> to ensure alerts are delivered."
@@ -1770,14 +2362,30 @@ msgid "Port"
 msgstr "Vrata"
 
 #: src/components/containers-table/containers-table-columns.tsx
+#: src/components/gpu-status-table.tsx
 msgctxt "Container ports"
 msgid "Ports"
 msgstr "Vrata"
+
+#: src/components/gpu-status-table.tsx
+msgid "Power / limit"
+msgstr ""
+
+#: src/components/routes/gpu-power.tsx
+#: src/components/routes/gpu-power.tsx
+msgid "Power History"
+msgstr ""
 
 #. Power On Time
 #: src/components/routes/system/smart-table.tsx
 msgid "Power On"
 msgstr "Vklopljeno"
+
+#: src/components/command-palette.tsx
+#: src/components/navbar.tsx
+#: src/components/navbar.tsx
+msgid "Power Usage"
+msgstr ""
 
 #: src/components/routes/system/charts/gpu-charts.tsx
 #: src/components/routes/system/charts/memory-charts.tsx
@@ -1788,6 +2396,10 @@ msgstr "Natančna poraba v zabeleženem času"
 msgid "Preferred Language"
 msgstr "Prednostni jezik"
 
+#: src/components/proxmox-table/guest-sheet.tsx
+msgid "Pressure"
+msgstr "Pritisk (PSI)"
+
 #: src/components/containers-table/containers-table.tsx
 msgid "Previous match"
 msgstr ""
@@ -1796,11 +2408,39 @@ msgstr ""
 msgid "Process started"
 msgstr "Proces začet"
 
+#: src/components/gpu-status-table.tsx
+msgid "Processes"
+msgstr ""
+
 #: src/components/network-monitors-table/monitor-dialog.tsx
-#: src/components/network-monitors-table/network-monitors-columns.tsx
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "Protocol"
 msgstr "Protokol"
+
+#: src/components/routes/system/charts/proxmox-charts.tsx
+msgid "Proxmox CPU Usage"
+msgstr "Poraba CPU Proxmox"
+
+#: src/components/routes/system/charts/proxmox-charts.tsx
+msgid "Proxmox Disk I/O"
+msgstr "Proxmox I/O diska"
+
+#: src/components/command-palette.tsx
+#: src/components/navbar.tsx
+#: src/components/navbar.tsx
+#: src/components/proxmox-table/proxmox-table.tsx
+#: src/components/proxmox-table/proxmox-table.tsx
+#: src/components/routes/proxmox.tsx
+msgid "Proxmox Guests"
+msgstr "Gostje Proxmox"
+
+#: src/components/routes/system/charts/proxmox-charts.tsx
+msgid "Proxmox Memory Usage"
+msgstr "Poraba pomnilnika Proxmox"
+
+#: src/components/routes/system/charts/proxmox-charts.tsx
+msgid "Proxmox Network I/O"
+msgstr "Proxmox I/O mreže"
 
 #: src/components/routes/settings/tokens-fingerprints.tsx
 msgid "Public key"
@@ -1810,6 +2450,10 @@ msgstr "Javni ključ"
 #: src/components/add-system.tsx
 msgid "Public Key"
 msgstr "Javni ključ"
+
+#: src/components/tags/tag-color-picker.tsx
+msgid "Purple"
+msgstr "Vijolična"
 
 #: src/components/routes/system/disk-io-sheet.tsx
 msgctxt "Disk I/O average queue depth"
@@ -1821,6 +2465,10 @@ msgstr "Globina čakalne vrste"
 msgid "Quiet Hours"
 msgstr "Tihi čas"
 
+#: src/components/routes/system/swap-sheet.tsx
+msgid "Rate of pages being swapped in and out of physical memory"
+msgstr "Hitrost prenosa strani v fizični pomnilnik in iz njega"
+
 #: src/components/routes/system/raw-capacity-label.tsx
 #: src/components/routes/system/storage-pools-table.tsx
 #: src/components/routes/system/storage-pools-table.tsx
@@ -1831,6 +2479,31 @@ msgstr "Surovo"
 #: src/components/routes/system/charts/storage-pool-charts.tsx
 msgid "Raw usage of storage pool {displayName}"
 msgstr "Surova uporaba shranjevalnega poola {displayName}"
+
+#: src/components/gpu-status-table.tsx
+msgctxt "Container ports"
+msgid "Ray head"
+msgstr ""
+
+#: src/components/gpu-status-table.tsx
+msgctxt "Container ports"
+msgid "Ray head node"
+msgstr ""
+
+#: src/components/gpu-status-table.tsx
+msgctxt "Container ports"
+msgid "Ray worker"
+msgstr ""
+
+#: src/components/gpu-status-table.tsx
+msgctxt "Container ports"
+msgid "Ray worker node: the service ports are on the head node"
+msgstr ""
+
+#. Disk read
+#: src/components/routes/system/charts/network-charts.tsx
+msgid "read"
+msgstr "branje"
 
 #. Disk read
 #. Disk read
@@ -1847,12 +2520,19 @@ msgstr "Preberano"
 msgid "Read errors"
 msgstr "Napake pri branju"
 
+#: src/lib/alerts.ts
+msgid "Reboot"
+msgstr "Ponovni zagon"
+
 #: src/components/routes/system/charts/network-charts.tsx
 msgid "Received"
 msgstr "Prejeto"
 
+#: src/components/tags/tag-color-picker.tsx
+msgid "Red"
+msgstr "Rdeča"
+
 #: src/components/containers-table/containers-table.tsx
-#: src/components/logs-display.tsx
 #: src/components/logs-display.tsx
 #: src/components/routes/system/smart-table.tsx
 #: src/components/routes/system/storage-pools-table.tsx
@@ -1863,6 +2543,18 @@ msgstr "Osveži"
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Relationships"
 msgstr "Razmerja"
+
+#: src/components/tags/tag-input.tsx
+msgid "Remove {tag}"
+msgstr "Odstrani {tag}"
+
+#: src/components/routes/gpu-power.tsx
+msgid "Removed"
+msgstr ""
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Rename, recolor or delete tags, or add a tag to many systems at once."
+msgstr "Preimenujte, prebarvajte ali izbrišite oznake ali dodajte oznako več sistemom hkrati."
 
 #: src/components/login/login.tsx
 msgid "Request a one-time password"
@@ -1884,13 +2576,16 @@ msgstr "Zahteva"
 msgid "Reset Password"
 msgstr "Ponastavi geslo"
 
+#: src/components/ui/resizable-table.tsx
+msgid "Resize column"
+msgstr ""
+
 #: src/components/alerts-history-columns.tsx
 #: src/components/alerts-history-columns.tsx
 #: src/components/routes/settings/alerts-history-data-table.tsx
 msgid "Resolved"
 msgstr "Rešeno"
 
-#: src/components/network-monitors-table/network-monitors-columns.tsx
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 #: src/components/routes/system/charts/monitors-charts.tsx
 #: src/components/routes/system/charts/monitors-charts.tsx
@@ -1906,6 +2601,7 @@ msgid "Restarts"
 msgstr "Ponovni zagoni"
 
 #: src/components/network-monitors-table/network-monitors-columns.tsx
+#: src/components/network-monitors-table/network-monitors-table.tsx
 #: src/components/system-actions-button.tsx
 msgid "Resume"
 msgstr "Nadaljuj"
@@ -1920,6 +2616,19 @@ msgstr "Pokaži žeton"
 msgid "Revision"
 msgstr "Revizija"
 
+#: src/components/routes/settings/api-keys.tsx
+msgid "Revoke"
+msgstr "Prekliči"
+
+#: src/components/routes/settings/api-keys.tsx
+msgid "Revoke all API keys"
+msgstr "Prekliči vse ključe API"
+
+#: src/components/routes/settings/api-keys.tsx
+msgid "Revoking invalidates all of your API keys and signs you out of other devices. Changing your password has the same effect."
+msgstr "Preklic razveljavi vse vaše ključe API in vas odjavi iz drugih naprav. Sprememba gesla ima enak učinek."
+
+#: src/components/routes/system/charts/disk-charts.tsx
 #: src/components/routes/system/charts/disk-charts.tsx
 #: src/components/routes/system/charts/disk-charts.tsx
 #: src/components/systems-table/systems-table-columns.tsx
@@ -1935,6 +2644,10 @@ msgstr "Zavrti žeton"
 msgid "Rows per page"
 msgstr "Vrstic na stran"
 
+#: src/components/proxmox-table/proxmox-table-columns.tsx
+msgid "Running"
+msgstr "Deluje"
+
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Runtime Metrics"
 msgstr "Metrike izvajanja"
@@ -1946,6 +2659,10 @@ msgstr "S.M.A.R.T. podrobnosti"
 #: src/components/routes/system/smart-table.tsx
 msgid "S.M.A.R.T. Self-Test"
 msgstr "S.M.A.R.T. samotestiranje"
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Save"
+msgstr "Shrani"
 
 #: src/components/network-monitors-table/monitor-dialog.tsx
 msgid "Save {foo}"
@@ -1969,6 +2686,7 @@ msgid "Saved in the database and does not expire until you disable it."
 msgstr "Shranjeno v bazi podatkov in ne poteče, dokler ga ne onemogočite."
 
 #: src/components/routes/settings/quiet-hours.tsx
+#: src/components/systemd-table/systemd-table.tsx
 msgid "Schedule"
 msgstr "Razpored"
 
@@ -1992,7 +2710,13 @@ msgstr "Iskanje sistemov ali nastavitev..."
 msgid "Search logs..."
 msgstr ""
 
+#: src/components/routes/system/chart-card.tsx
+msgctxt "Docker stack"
+msgid "Search stacks"
+msgstr "Išči sklade"
+
 #: src/components/network-monitors-table/monitor-dialog.tsx
+#: src/components/tags/manage-tags-dialog.tsx
 msgid "Search systems"
 msgstr "Iskanje sistemov"
 
@@ -2010,6 +2734,14 @@ msgstr "Sekunde med pingi (privzeto: 60)"
 msgid "Security"
 msgstr "Varnost"
 
+#: src/lib/alerts.ts
+msgid "Security only"
+msgstr "Samo varnostne"
+
+#: src/lib/alerts.ts
+msgid "Security updates are available"
+msgstr "Na voljo so varnostne posodobitve"
+
 #: src/components/routes/system/package-updates-table.tsx
 msgid "Security: {securityCount}"
 msgstr "Varnost: {securityCount}"
@@ -2026,20 +2758,31 @@ msgstr "Izberi {foo}"
 msgid "Select a system"
 msgstr "Izberite sistem"
 
+#: src/components/containers-table/system-filter.tsx
 #: src/components/network-monitors-table/monitor-dialog.tsx
-#: src/components/network-monitors-table/network-monitors-columns.tsx
+#: src/components/ui/data-table-selection.tsx
 msgid "Select all"
 msgstr "Izberi vse"
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Select at least one system to save the tag."
+msgstr "Za shranjevanje oznake izberite vsaj en sistem."
+
+#: src/components/network-monitors-table/network-monitors-columns.tsx
+msgid "Select group"
+msgstr "Izberi skupino"
 
 #: src/components/network-monitors-table/monitor-dialog.tsx
 msgid "Select matches"
 msgstr "Izberi zadetke"
 
 #: src/components/network-monitors-table/network-monitors-columns.tsx
+#: src/components/routes/settings/alerts-history-data-table.tsx
 msgid "Select row"
 msgstr "Izberi vrstico"
 
 #: src/components/network-monitors-table/monitor-dialog.tsx
+#: src/components/tags/manage-tags-dialog.tsx
 msgid "Select systems"
 msgstr "Izberi sisteme"
 
@@ -2059,6 +2802,10 @@ msgstr "Pošiljajte občasne odhodne pinge zunanji storitvi za spremljanje, da b
 msgid "Send test heartbeat"
 msgstr "Pošlji testni srčni utrip"
 
+#: src/components/routes/settings/api-keys.tsx
+msgid "Send the key in the <0>Authorization</0> header of each request:"
+msgstr "Ključ pošljite v glavi <0>Authorization</0> vsake zahteve:"
+
 #: src/components/routes/system/charts/network-charts.tsx
 msgid "Sent"
 msgstr "Poslano"
@@ -2066,6 +2813,10 @@ msgstr "Poslano"
 #: src/components/routes/system/smart-table.tsx
 msgid "Serial Number"
 msgstr "Serijska številka"
+
+#: src/components/routes/gpu-power.tsx
+msgid "Server"
+msgstr ""
 
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Service Details"
@@ -2084,6 +2835,10 @@ msgstr "Nastavite odstotne pragove za barve merilnikov."
 msgid "Set the following environment variables on your Beszel hub to enable heartbeat monitoring:"
 msgstr "Na svojem vozlišču Beszel nastavite naslednje okoljske spremenljivke, da omogočite spremljanje srčnega utripa:"
 
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Set the tag name, its color and the systems that have it."
+msgstr "Nastavite ime oznake, njeno barvo in sisteme, ki jo imajo."
+
 #: src/components/command-palette.tsx
 #: src/components/command-palette.tsx
 #: src/components/navbar.tsx
@@ -2096,6 +2851,23 @@ msgstr "Nastavitve"
 #: src/components/routes/settings/layout.tsx
 msgid "Settings saved"
 msgstr "Nastavitve so shranjene"
+
+#: src/components/containers-table/system-filter.tsx
+msgid "Show only the selected servers (none selected shows all)"
+msgstr ""
+
+#: src/components/containers-table/containers-table-columns.tsx
+msgid "Show only this server"
+msgstr ""
+
+#: src/components/command-palette.tsx
+#: src/components/tags/tag-badge.tsx
+msgid "Show systems tagged {tag}"
+msgstr "Prikaži sisteme z oznako {tag}"
+
+#: src/components/tags/tag-filter-menu.tsx
+msgid "Show systems with any of these tags"
+msgstr "Prikaži sisteme s katero koli od teh oznak"
 
 #: src/components/logs-display.tsx
 #: src/components/logs-display.tsx
@@ -2110,14 +2882,28 @@ msgstr "Prijavite se"
 msgid "Signal strength of connected Wi-Fi interfaces"
 msgstr "Jakost signala povezanih vmesnikov Wi-Fi"
 
+#: src/components/routes/system/view-menu.tsx
+msgctxt "Usage chart option: absolute sizes"
+msgid "Size"
+msgstr "Velikost"
+
+#: src/components/tags/tag-color-picker.tsx
+msgid "Sky blue"
+msgstr "Nebesno modra"
+
 #: src/components/command-palette.tsx
 msgid "SMTP settings"
 msgstr "SMTP nastavitve"
 
-#: src/components/network-monitors-table/network-monitors-table.tsx
-#: src/components/systems-table/systems-table.tsx
+#: src/components/ui/data-table-settings.tsx
 msgid "Sort By"
 msgstr "Razvrsti po"
+
+#: src/components/containers-table/containers-table-columns.tsx
+#: src/components/containers-table/containers-table.tsx
+msgctxt "Docker stack"
+msgid "Stack"
+msgstr "Sklad"
 
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/routes/settings/quiet-hours.tsx
@@ -2133,6 +2919,8 @@ msgid "State"
 msgstr "Stanje"
 
 #: src/components/containers-table/containers-table-columns.tsx
+#: src/components/proxmox-table/guest-sheet.tsx
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 #: src/components/routes/system/smart-table.tsx
 #: src/components/systemd-table/systemd-table.tsx
 #: src/components/systems-table/systems-table.tsx
@@ -2140,9 +2928,43 @@ msgstr "Stanje"
 msgid "Status"
 msgstr "Stanje"
 
+#: src/components/tags/tag-badge.tsx
+msgid "Stop filtering by {tag}"
+msgstr "Nehaj filtrirati po {tag}"
+
+#: src/components/proxmox-table/proxmox-table-columns.tsx
+msgid "Stopped"
+msgstr "Ustavljeno"
+
 #: src/components/systemd-table/systemd-table-columns.tsx
 msgid "Sub State"
 msgstr "Podstanje"
+
+#: src/components/proxmox-table/proxmox-table-columns.tsx
+msgid "Suspended"
+msgstr "V mirovanju"
+
+#: src/components/proxmox-table/guest-sheet.tsx
+#: src/components/systems-table/systems-table-columns.tsx
+msgid "Swap"
+msgstr ""
+
+#: src/components/routes/system/view-menu.tsx
+msgid "Swap chart"
+msgstr "Grafikon swap"
+
+#: src/components/routes/system/swap-sheet.tsx
+#: src/components/routes/system/swap-sheet.tsx
+msgid "Swap I/O"
+msgstr ""
+
+#: src/components/routes/system/swap-sheet.tsx
+msgid "Swap In"
+msgstr "Branje iz swap"
+
+#: src/components/routes/system/swap-sheet.tsx
+msgid "Swap Out"
+msgstr "Pisanje v swap"
 
 #: src/components/routes/system/charts/memory-charts.tsx
 msgid "Swap space used by the system"
@@ -2161,12 +2983,13 @@ msgstr "Zamenjaj temo"
 #: src/components/containers-table/containers-table-columns.tsx
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/network-monitors-table/network-monitors-columns.tsx
-#: src/components/network-monitors-table/network-monitors-columns.tsx
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/routes/settings/tokens-fingerprints.tsx
+#: src/components/routes/system/smart-table.tsx
 #: src/components/routes/system/smart-table.tsx
 #: src/components/systems-table/systems-table-columns.tsx
 #: src/lib/alerts.ts
@@ -2188,6 +3011,7 @@ msgstr "Systemd storitve"
 #: src/components/navbar.tsx
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/network-monitors-table/monitor-dialog.tsx
+#: src/components/tags/manage-tags-dialog.tsx
 msgid "Systems"
 msgstr "Sistemi"
 
@@ -2199,25 +3023,56 @@ msgstr "Sisteme lahko upravljate v datoteki <0>config.yml</0> v vašem podatkovn
 msgid "Table"
 msgstr "Tabela"
 
-#: src/components/routes/system/info-bar.tsx
+#: src/components/routes/system/view-menu.tsx
 msgctxt "Tabs system layout option"
 msgid "Tabs"
 msgstr "Zavihki"
 
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Tag created"
+msgstr "Oznaka ustvarjena"
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Tag deleted"
+msgstr "Oznaka izbrisana"
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "Tag updated"
+msgstr "Oznaka posodobljena"
+
+#: src/components/add-system.tsx
+#: src/components/command-palette.tsx
+#: src/components/proxmox-table/guest-sheet.tsx
+#: src/components/proxmox-table/proxmox-table-columns.tsx
+#: src/components/tags/tag-filter-menu.tsx
+msgid "Tags"
+msgstr "Oznake"
+
 #: src/components/network-monitors-table/monitor-dialog.tsx
-#: src/components/network-monitors-table/network-monitors-columns.tsx
 #: src/components/network-monitors-table/network-monitors-columns.tsx
 msgid "Target"
 msgstr "Cilj"
 
 #: src/components/network-monitors-table/monitor-dialog.tsx
 #: src/components/network-monitors-table/monitor-dialog.tsx
-msgid "target[,protocol[,port[,interval[,server]]]]"
+msgid "target[,protocol[,port[,interval[,server[,ipv4|ipv6[,name]]]]]]"
 msgstr ""
 
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Tasks"
 msgstr "Naloge"
+
+#: src/components/routes/system/charts/tcp-connections-chart.tsx
+msgid "TCP Connections"
+msgstr "Povezave TCP"
+
+#: src/components/routes/system/charts/tcp-connections-chart.tsx
+msgid "TCP sockets on the host by state. Connections inside containers aren't included."
+msgstr "Vtičnice TCP na gostitelju po stanju. Povezave znotraj vsebnikov niso vključene."
+
+#: src/components/tags/tag-color-picker.tsx
+msgid "Teal"
+msgstr "Zelenomodra"
 
 #. Temperature label in systems table
 #: src/components/routes/system/smart-table.tsx
@@ -2225,6 +3080,7 @@ msgstr "Naloge"
 msgid "Temp"
 msgstr "Temp"
 
+#: src/components/gpu-status-table.tsx
 #: src/components/routes/system/charts/sensor-charts.tsx
 #: src/lib/alerts.ts
 msgid "Temperature"
@@ -2262,6 +3118,14 @@ msgstr "Nato se prijavite v zaledni sistem in ponastavite geslo svojega uporabni
 msgid "This action cannot be undone. This will permanently delete all current records for {name} from the database."
 msgstr "Tega dejanja ni mogoče razveljaviti. To bo trajno izbrisalo vse trenutne zapise za {name} iz zbirke podatkov."
 
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "This tag already exists, so the two will be merged. This can't be undone."
+msgstr "Ta oznaka že obstaja, zato bosta združeni. Tega ni mogoče razveljaviti."
+
+#: src/components/tags/manage-tags-dialog.tsx
+msgid "This tag already exists. It will be added to the selected systems."
+msgstr "Ta oznaka že obstaja. Dodana bo izbranim sistemom."
+
 #: src/components/network-monitors-table/network-monitors-table.tsx
 #: src/components/routes/settings/alerts-history-data-table.tsx
 msgid "This will permanently delete all selected records from the database."
@@ -2279,9 +3143,22 @@ msgstr "Prepustnost shranjevalnega poola {displayName}"
 msgid "Time format"
 msgstr "Oblika časa"
 
+#. TCP connection state
+#: src/components/routes/system/charts/tcp-connections-chart.tsx
+msgid "Time wait"
+msgstr ""
+
+#: src/components/systemd-table/systemd-table.tsx
+msgid "Timer"
+msgstr "Časovnik"
+
 #: src/components/routes/settings/notifications.tsx
 msgid "To email(s)"
 msgstr "E-pošta za"
+
+#: src/components/routes/gpu-power.tsx
+msgid "Today, in progress"
+msgstr ""
 
 #: src/components/add-system.tsx
 #: src/components/routes/settings/tokens-fingerprints.tsx
@@ -2315,6 +3192,12 @@ msgstr "Žetoni in prstni odtisi se uporabljajo za preverjanje pristnosti WebSoc
 msgid "Too many login attempts"
 msgstr "Preveč poskusov prijave"
 
+#: src/components/routes/system/view-menu.tsx
+msgctxt "Sync charts option: vertical line and tooltip"
+msgid "Tooltip"
+msgstr "Namig"
+
+#: src/components/routes/gpu-power.tsx
 #: src/components/ui/chart.tsx
 #: src/components/ui/chart.tsx
 msgid "Total"
@@ -2328,13 +3211,17 @@ msgstr "Skupni prejeti podatki za vsak vmesnik"
 msgid "Total data sent for each interface"
 msgstr "Skupni poslani podatki za vsak vmesnik"
 
+#: src/components/routes/gpu-power.tsx
+msgid "Total energy"
+msgstr ""
+
 #: src/components/routes/system/disk-io-sheet.tsx
 msgctxt "Disk I/O"
 msgid "Total time spent on read/write (can exceed 100%)"
 msgstr "Skupni čas, porabljen za branje/pisanje (lahko preseže 100 %)"
 
 #. placeholder {0}: data.length
-#. placeholder {0}: rows.length
+#. placeholder {0}: isOnline ? rows.length : cachedCounts[0] + phasedCount
 #: src/components/routes/system/package-updates-table.tsx
 #: src/components/systemd-table/systemd-table.tsx
 msgid "Total: {0}"
@@ -2401,6 +3288,10 @@ msgid "Triggers when GPU usage exceeds a threshold"
 msgstr "Sproži se, ko poraba GPU preseže prag"
 
 #: src/lib/alerts.ts
+msgid "Triggers when inode usage of any filesystem exceeds a threshold"
+msgstr "Sproži se, ko poraba inodov katerega koli datotečnega sistema preseže prag"
+
+#: src/lib/alerts.ts
 msgid "Triggers when memory usage exceeds a threshold"
 msgstr "Sproži se, ko uporaba pomnilnika preseže prag"
 
@@ -2409,19 +3300,33 @@ msgid "Triggers when one hour loss exceeds a threshold"
 msgstr "Sproži se, ko enourna izguba preseže prag"
 
 #: src/lib/alerts.ts
+msgid "Triggers when package updates are available"
+msgstr "Sproži se, ko so na voljo posodobitve paketov"
+
+#: src/lib/alerts.ts
 msgid "Triggers when status switches between up and down"
 msgstr "Sproži se, ko se stanje preklaplja med gor in dol"
+
+#: src/lib/alerts.ts
+msgid "Triggers when the system restarts"
+msgstr "Sproži se ob ponovnem zagonu sistema"
 
 #: src/lib/alerts.ts
 msgid "Triggers when usage of any disk exceeds a threshold"
 msgstr "Sproži se, ko uporaba katerega koli diska preseže prag"
 
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/routes/settings/quiet-hours.tsx
 #: src/components/routes/system/smart-table.tsx
 #: src/components/routes/system/storage-pools-table.tsx
+#: src/lib/alerts.ts
 msgid "Type"
 msgstr "Vrsta"
+
+#: src/components/proxmox-table/proxmox-table.tsx
+msgid "Unable to get Proxmox guests from {names}. Check the agent logs for details."
+msgstr "Gostov Proxmox iz {names} ni bilo mogoče pridobiti. Za podrobnosti preverite dnevnike agenta."
 
 #: src/lib/alerts.ts
 msgid "Unhealthy"
@@ -2443,6 +3348,7 @@ msgid "Universal token"
 msgstr "Univerzalni žeton"
 
 #. Context: Battery state
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 #: src/components/routes/system/storage-pools-table.tsx
 #: src/components/systems-table/systems-table-columns.tsx
 #: src/lib/i18n.ts
@@ -2475,7 +3381,7 @@ msgstr "Posodobi"
 
 #: src/components/containers-table/containers-table-columns.tsx
 #: src/components/network-monitors-table/network-monitors-columns.tsx
-#: src/components/network-monitors-table/network-monitors-columns.tsx
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 #: src/components/routes/system/smart-table.tsx
 #: src/components/routes/system/storage-pools-table.tsx
 #: src/components/systemd-table/systemd-table-columns.tsx
@@ -2495,6 +3401,8 @@ msgstr "Posodobitve"
 msgid "Upload"
 msgstr "Naloži"
 
+#: src/components/proxmox-table/guest-sheet.tsx
+#: src/components/proxmox-table/proxmox-table-columns.tsx
 #: src/components/routes/system/info-bar.tsx
 #: src/components/systems-table/systems-table-columns.tsx
 msgid "Uptime"
@@ -2531,6 +3439,13 @@ msgstr "Uporabljeno"
 msgid "Users"
 msgstr "Uporabniki"
 
+#: src/components/gpu-status-table.tsx
+#: src/components/gpu-status-table.tsx
+#: src/components/gpu-status-table.tsx
+msgctxt "GPU card"
+msgid "Utilization"
+msgstr ""
+
 #: src/components/routes/system/charts/disk-charts.tsx
 msgctxt "Disk I/O utilization"
 msgid "Utilization"
@@ -2540,9 +3455,12 @@ msgstr "Izkoriščenost"
 msgid "Value"
 msgstr "Vrednost"
 
-#: src/components/network-monitors-table/network-monitors-table.tsx
-#: src/components/routes/system/info-bar.tsx
-#: src/components/systems-table/systems-table.tsx
+#: src/components/proxmox-table/guest-sheet.tsx
+msgid "vCPUs"
+msgstr ""
+
+#: src/components/routes/system/view-menu.tsx
+#: src/components/ui/data-table-settings.tsx
 msgid "View"
 msgstr "Pogled"
 
@@ -2554,9 +3472,11 @@ msgstr "Ogled opozoril"
 msgid "View details"
 msgstr "Ogled podrobnosti"
 
+#: src/components/routes/system/charts/network-errors-chart.tsx
 #: src/components/routes/system/cpu-sheet.tsx
 #: src/components/routes/system/disk-io-sheet.tsx
 #: src/components/routes/system/network-sheet.tsx
+#: src/components/routes/system/swap-sheet.tsx
 msgid "View more"
 msgstr "Prikaži več"
 
@@ -2564,8 +3484,7 @@ msgstr "Prikaži več"
 msgid "View your 200 most recent alerts."
 msgstr "Oglejte si svojih 200 najnovejših opozoril."
 
-#: src/components/network-monitors-table/network-monitors-table.tsx
-#: src/components/systems-table/systems-table.tsx
+#: src/components/ui/data-table-settings.tsx
 msgid "Visible Fields"
 msgstr "Vidna polja"
 
@@ -2598,6 +3517,11 @@ msgstr "Webhook / potisna obvestila"
 msgid "When enabled, this token allows agents to self-register without prior system creation."
 msgstr "Ko je omogočen, ta žeton omogoča agentom samoregistracijo brez predhodnega ustvarjanja sistema."
 
+#: src/components/routes/system/view-menu.tsx
+msgctxt "Swap chart option: only when swap was used"
+msgid "When used"
+msgstr "Ko je v uporabi"
+
 #: src/components/routes/settings/heartbeat.tsx
 msgid "When using POST, each heartbeat includes a JSON payload with system status summary, list of down systems, and triggered alerts."
 msgstr "Pri uporabi POST vsak srčni utrip vključuje tovor JSON s povzetkom stanja sistema, seznamom nedelujočih sistemov in sproženimi opozorili."
@@ -2611,6 +3535,11 @@ msgstr "Signal Wi-Fi"
 msgctxt "Button to copy install command"
 msgid "Windows command"
 msgstr "Ukaz Windows"
+
+#. Disk write
+#: src/components/routes/system/charts/network-charts.tsx
+msgid "write"
+msgstr "pisanje"
 
 #. Disk write
 #. Disk write
@@ -2634,6 +3563,10 @@ msgstr "YAML nastaviitev"
 #: src/components/routes/settings/config-yaml.tsx
 msgid "YAML Configuration"
 msgstr "YAML nastavitev"
+
+#: src/components/tags/tag-color-picker.tsx
+msgid "Yellow"
+msgstr "Rumena"
 
 #: src/components/systemd-table/systemd-table.tsx
 #: src/components/systemd-table/systemd-table.tsx

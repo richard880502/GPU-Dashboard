@@ -2,7 +2,9 @@ package systems
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/henrygd/beszel"
@@ -64,8 +66,28 @@ func (sys *System) DeleteNetworkMonitor(id string) error {
 }
 
 func (sys *System) syncNetworkMonitors(req monitor.SyncRequest) (monitor.SyncResponse, error) {
-	if sys.getAgentVersion().LT(beszel.MinVersionNetworkMonitors) {
+	agentVersion := sys.getAgentVersion()
+	if agentVersion.LT(beszel.MinVersionNetworkMonitors) {
 		return monitor.SyncResponse{}, nil
+	}
+	// Older agents ignore the IP version and accepted status codes, so don't send
+	// them monitors that use either rather than report misleading results.
+	var unsupportedErr error
+	if agentVersion.LT(beszel.MinVersionMonitorOptions) {
+		switch req.Action {
+		case monitor.SyncActionUpsert:
+			if usesNewerMonitorOptions(req.Config) {
+				unsupportedErr = fmt.Errorf("agent %s does not support IP version or accepted status codes for monitors; requires %s", agentVersion, beszel.MinVersionMonitorOptions)
+				// The agent may already run this monitor with its previous options, so stop it.
+				req = monitor.SyncRequest{Action: monitor.SyncActionDelete, Config: monitor.Config{ID: req.Config.ID}}
+			}
+		case monitor.SyncActionReplace:
+			configs := withoutNewerMonitorOptions(req.Configs)
+			if skipped := len(req.Configs) - len(configs); skipped > 0 {
+				sys.manager.hub.Logger().Warn("skipping monitors with options the agent does not support", "system", sys.Id, "count", skipped, "agent", agentVersion.String(), "requires", beszel.MinVersionMonitorOptions.String())
+			}
+			req.Configs = configs
+		}
 	}
 	timeout := 5 * time.Second
 	if req.Action == monitor.SyncActionUpsert && req.RunNow {
@@ -76,5 +98,18 @@ func (sys *System) syncNetworkMonitors(req monitor.SyncRequest) (monitor.SyncRes
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	var result monitor.SyncResponse
-	return result, sys.request(ctx, common.SyncNetworkMonitors, req, &result)
+	err := sys.request(ctx, common.SyncNetworkMonitors, req, &result)
+	return result, errors.Join(unsupportedErr, err)
+}
+
+// usesNewerMonitorOptions reports whether the config sets options that agents
+// older than beszel.MinVersionMonitorOptions ignore.
+func usesNewerMonitorOptions(config monitor.Config) bool {
+	return config.IPVersion != monitor.IPVersionAuto || (config.Protocol == "http" && config.StatusCodes != "")
+}
+
+// withoutNewerMonitorOptions returns the configs that agents older than
+// beszel.MinVersionMonitorOptions fully support, leaving the input unchanged.
+func withoutNewerMonitorOptions(configs []monitor.Config) []monitor.Config {
+	return slices.DeleteFunc(slices.Clone(configs), usesNewerMonitorOptions)
 }

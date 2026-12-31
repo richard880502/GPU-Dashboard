@@ -2,8 +2,8 @@
 # upstream release; keep it updated.
 #
 # repo:     https://github.com/henrygd/beszel
-# version:  v0.21.2
-# commit:   c97759f0ca4badc824ab0ff43f1571cc3c8f3a72
+# version:  v0.22.0
+# commit:   53cedefe2a58fa75c79c97155a6103a0b5e5f172
 #
 # How to merge a newer release (3-way, with upstream history):
 #   1. git clone https://github.com/henrygd/beszel && cd beszel
