@@ -73,6 +73,63 @@ func TestNetworkMonitorSyncSkipsOlderAgents(t *testing.T) {
 	}
 }
 
+func TestNetworkMonitorSyncOptionsOlderAgent(t *testing.T) {
+	version := semver.MustParse("0.21.2")
+	connections := make(chan *ws.WsConn, 1)
+	upgrader := gws.NewUpgrader(&monitorSyncServer{}, nil)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := upgrader.Upgrade(w, r)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		wsConn := ws.NewWsConnection(conn, version)
+		conn.Session().Store("wsConn", wsConn)
+		connections <- wsConn
+		conn.ReadLoop()
+	}))
+	t.Cleanup(server.Close)
+	client := &monitorSyncClient{requests: make(chan common.HubRequest[monitor.SyncRequest], 1)}
+	conn, _, err := gws.NewClient(client, &gws.ClientOption{Addr: "ws" + strings.TrimPrefix(server.URL, "http")})
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = conn.NetConn().Close() })
+	go conn.ReadLoop()
+
+	sys := &System{WsConn: <-connections}
+	sys.setAgentVersion(version)
+
+	for _, config := range []monitor.Config{
+		{ID: "v6", Protocol: "icmp", IPVersion: monitor.IPVersion6},
+		{ID: "codes", Protocol: "http", StatusCodes: "401"},
+	} {
+		_, err := sys.UpsertNetworkMonitor(config, true)
+		require.ErrorContains(t, err, "does not support IP version or accepted status codes")
+		require.Len(t, client.requests, 1)
+		req := (<-client.requests).Data
+		require.Equal(t, monitor.SyncActionDelete, req.Action, "a probe running with the previous options must be stopped")
+		require.Equal(t, monitor.Config{ID: config.ID}, req.Config)
+	}
+
+	supported := monitor.Config{ID: "plain", Protocol: "http"}
+	_, err = sys.UpsertNetworkMonitor(supported, false)
+	require.NoError(t, err)
+	require.Equal(t, monitor.SyncActionUpsert, (<-client.requests).Data.Action)
+}
+
+func TestWithoutNewerMonitorOptions(t *testing.T) {
+	plain := monitor.Config{ID: "plain", Protocol: "http"}
+	// Status codes only apply to HTTP monitors, so they don't matter for other protocols.
+	unusedCodes := monitor.Config{ID: "unused", Protocol: "icmp", StatusCodes: "401"}
+	configs := []monitor.Config{
+		plain,
+		{ID: "v4", Protocol: "icmp", IPVersion: monitor.IPVersion4},
+		{ID: "codes", Protocol: "http", StatusCodes: "200-299,401"},
+		unusedCodes,
+	}
+	require.Equal(t, []monitor.Config{plain, unusedCodes}, withoutNewerMonitorOptions(configs))
+	require.Len(t, configs, 4, "input must not be modified")
+}
+
 func TestNetworkMonitorReconnectSync(t *testing.T) {
 	for _, change := range []string{"delete", "disable", "retry"} {
 		t.Run(change, func(t *testing.T) {
@@ -177,14 +234,14 @@ func TestNetworkMonitorReconnectSync(t *testing.T) {
 	}
 }
 
-func TestGetMonitorConfigsForSystemIncludesSkipTLSVerify(t *testing.T) {
+func TestGetMonitorConfigsForSystemIncludesProbeOptions(t *testing.T) {
 	sys, app := newTestSystemWithHub(t)
 	collection, err := app.FindCachedCollectionByNameOrId("network_monitors")
 	require.NoError(t, err)
 	record := core.NewRecord(collection)
 	record.Load(map[string]any{
 		"system": sys.Id, "target": "https://self-signed.example", "protocol": "http",
-		"interval": 60, "enabled": true, "skipTlsVerify": true,
+		"interval": 60, "enabled": true, "skipTlsVerify": true, "ipVersion": 6,
 	})
 	require.NoError(t, app.SaveNoValidate(record))
 
@@ -192,6 +249,24 @@ func TestGetMonitorConfigsForSystemIncludesSkipTLSVerify(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, configs, 1)
 	require.True(t, configs[0].SkipTLSVerify, "full sync must keep the skip TLS verify option")
+	require.Equal(t, monitor.IPVersion6, configs[0].IPVersion, "full sync must keep the IP version")
+}
+
+func TestGetMonitorConfigsForSystemIncludesStatusCodes(t *testing.T) {
+	sys, app := newTestSystemWithHub(t)
+	collection, err := app.FindCachedCollectionByNameOrId("network_monitors")
+	require.NoError(t, err)
+	record := core.NewRecord(collection)
+	record.Load(map[string]any{
+		"system": sys.Id, "target": "https://auth.example", "protocol": "http",
+		"interval": 60, "enabled": true, "statusCodes": "200-299,401",
+	})
+	require.NoError(t, app.SaveNoValidate(record))
+
+	configs, err := sys.manager.GetMonitorConfigsForSystem(sys.Id)
+	require.NoError(t, err)
+	require.Len(t, configs, 1)
+	require.Equal(t, "200-299,401", configs[0].StatusCodes, "full sync must keep the accepted status codes")
 }
 
 func TestGetMonitorConfigsForSystemQueryError(t *testing.T) {

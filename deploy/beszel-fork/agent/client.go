@@ -14,6 +14,7 @@ import (
 	"path"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/henrygd/beszel"
@@ -31,7 +32,8 @@ import (
 const (
 	// Keep the connection alive long enough for a slow collection cycle to
 	// finish before the hub considers the agent disconnected.
-	wsDeadline = 120 * time.Second
+	wsDeadline        = 120 * time.Second
+	agentConnectRoute = "api/beszel/agent-connect"
 )
 
 // errNoHubURL is returned when HUB_URL is unset. This is not a failure
@@ -70,6 +72,7 @@ type WebSocketClient struct {
 	hubVerified        bool                                // Whether the hub has been cryptographically verified
 	tlsConfig          *tls.Config                         // Optional TLS configuration with custom CA certificates
 	hubHeaders         http.Header                         // Extra request headers from HUB_HEADERS
+	lastInbound        atomic.Int64                        // Unix nanos of the last frame received from the hub
 }
 
 // newWebSocketClient creates a new WebSocket client for the given agent.
@@ -213,12 +216,12 @@ func (client *WebSocketClient) getOptions() *gws.ClientOption {
 	}
 
 	// update the hub url to use websocket scheme and api path
-	if client.hubURL.Scheme == "https" {
+	if client.hubURL.Scheme == "https" || client.hubURL.Scheme == "wss" {
 		client.hubURL.Scheme = "wss"
 	} else {
 		client.hubURL.Scheme = "ws"
 	}
-	client.hubURL.Path = path.Join(client.hubURL.Path, "api/beszel/agent-connect")
+	client.hubURL.Path = path.Join(client.hubURL.Path, agentConnectRoute)
 
 	// make sure BESZEL_AGENT_ALL_PROXY works (GWS only checks ALL_PROXY)
 	if val := os.Getenv("BESZEL_AGENT_ALL_PROXY"); val != "" {
@@ -283,18 +286,50 @@ func (client *WebSocketClient) Connect() (err error) {
 	// make sure previous connection is closed
 	client.Close()
 
-	conn, _, err := gws.NewClient(client, client.getOptions())
+	options := client.getOptions()
+	conn, resp, err := gws.NewClient(client, options)
 	if err != nil {
-		return err
+		return explainRedirect(err, options.Addr, resp)
 	}
 	client.connMu.Lock()
 	client.Conn = conn
 	client.hubVerified = false
+	client.markInbound()
 	client.connMu.Unlock()
 
 	go conn.ReadLoop()
 
 	return nil
+}
+
+// explainRedirect adds the redirect target and a hint to a handshake error
+// caused by an HTTP redirect. Other errors are returned unchanged.
+//
+// Redirects are never followed: the handshake headers carry the agent token,
+// which must not reach a host the user did not configure.
+func explainRedirect(err error, addr string, resp *http.Response) error {
+	if resp == nil || resp.StatusCode < 300 || resp.StatusCode > 399 {
+		return err
+	}
+	location := resp.Header.Get("Location")
+	base, parseErr := url.Parse(addr)
+	if location == "" || parseErr != nil {
+		return err
+	}
+	resolved, parseErr := base.Parse(location)
+	if parseErr != nil {
+		return err
+	}
+	// userinfo and query can hold secrets, so they must not be logged
+	target := url.URL{Scheme: resolved.Scheme, Host: resolved.Host, Path: resolved.Path}
+
+	// Only suggest a new HUB_URL for a plain upgrade to TLS. Any other target may
+	// be a login page or a downgrade, where the token should not be sent.
+	hubURL, isHub := strings.CutSuffix(target.String(), "/"+agentConnectRoute)
+	if isHub && base.Scheme == "ws" && (target.Scheme == "https" || target.Scheme == "wss") {
+		return fmt.Errorf("%w: hub redirected to %s; set HUB_URL to %s", err, target.String(), hubURL)
+	}
+	return fmt.Errorf("%w: hub redirected to %s; check HUB_URL and that your proxy allows /%s", err, target.String(), agentConnectRoute)
 }
 
 // OnOpen handles WebSocket connection establishment.
@@ -328,6 +363,7 @@ func (client *WebSocketClient) OnMessage(conn *gws.Conn, message *gws.Message) {
 		return
 	}
 	conn.SetDeadline(time.Now().Add(wsDeadline))
+	client.markInbound()
 
 	if message.Opcode != gws.OpcodeBinary {
 		return
@@ -351,6 +387,25 @@ func (client *WebSocketClient) OnMessage(conn *gws.Conn, message *gws.Message) {
 func (client *WebSocketClient) OnPing(conn *gws.Conn, message []byte) {
 	conn.SetDeadline(time.Now().Add(wsDeadline))
 	conn.WritePong(message)
+	if client.getConn() == conn {
+		client.markInbound()
+	}
+}
+
+func (client *WebSocketClient) markInbound() {
+	client.lastInbound.Store(time.Now().UnixNano())
+}
+
+// closeIfStale closes the transport if the hub has been silent for longer than
+// wsDeadline, in case the socket deadline didn't fire after a suspend (#2162).
+// It skips the close frame, which could block on the dead connection.
+func (client *WebSocketClient) closeIfStale() {
+	conn := client.getConn()
+	if conn == nil || time.Since(time.Unix(0, client.lastInbound.Load())) <= wsDeadline {
+		return
+	}
+	slog.Warn("No data from hub, closing WebSocket", "host", client.hubURL.Host)
+	_ = conn.NetConn().Close()
 }
 
 // handleAuthChallenge verifies the authenticity of the hub and returns the system's fingerprint.
@@ -445,7 +500,15 @@ func (client *WebSocketClient) handleHubRequest(msg *common.HubRequest[cbor.RawM
 		ConnectionType: system.ConnectionTypeWebSocket,
 		SendResponse:   sendResponse,
 	}
-	return client.agent.handlerRegistry.Handle(ctx)
+	err := client.agent.handlerRegistry.Handle(ctx)
+	if err != nil && verified && requestID != nil {
+		// Reply so the hub doesn't have to wait for the request to time out.
+		if conn == nil {
+			conn = client.getConn()
+		}
+		_ = client.sendMessageOnConn(conn, common.AgentResponse{Id: requestID, Error: err.Error()})
+	}
+	return err
 }
 
 // sendMessage encodes the given data to CBOR and sends it as a binary message over the WebSocket connection to the hub.

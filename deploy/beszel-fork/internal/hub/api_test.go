@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -122,6 +123,18 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		"host":  "127.0.0.1",
 	})
 	require.NoError(t, err, "Failed to create test system")
+	otherSystem, err := beszelTests.CreateRecord(hub, "systems", map[string]any{
+		"name":  "other-system",
+		"users": []string{user.Id},
+		"host":  "127.0.0.2",
+	})
+	require.NoError(t, err, "Failed to create other system")
+
+	// Container details are only served for containers the system has reported
+	for id, systemID := range map[string]string{"0123456789ab": system.Id, "cdcdcdcdcdcd": otherSystem.Id} {
+		_, err = beszelTests.CreateRecord(hub, "containers", map[string]any{"id": id, "system": systemID, "name": id, "updated": time.Now().UnixMilli()})
+		require.NoError(t, err, "Failed to create test container")
+	}
 
 	testAppFactory := func(t testing.TB) *pbTests.TestApp {
 		return hub.TestApp
@@ -451,7 +464,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /containers/info - SHARE_ALL_SYSTEMS allows non-member user",
 			Method:          http.MethodGet,
-			URL:             fmt.Sprintf("/api/beszel/containers/info?system=%s&container=abababababab", system.Id),
+			URL:             fmt.Sprintf("/api/beszel/containers/info?system=%s&container=0123456789ab", system.Id),
 			ExpectedStatus:  500,
 			ExpectedContent: []string{"Something went wrong while processing your request."},
 			TestAppFactory:  testAppFactory,
@@ -551,6 +564,50 @@ func TestApiRoutesAuthentication(t *testing.T) {
 			},
 			ExpectedStatus:  500,
 			ExpectedContent: []string{"Something went wrong while processing your request."},
+			TestAppFactory:  testAppFactory,
+		},
+		{
+			Name:   "GET /containers/logs - full length ID of a reported container should pass validation",
+			Method: http.MethodGet,
+			URL:    "/api/beszel/containers/logs?system=" + system.Id + "&container=0123456789ab0000000000000000000000000000000000000000000000000000",
+			Headers: map[string]string{
+				"Authorization": userToken,
+			},
+			ExpectedStatus:  500,
+			ExpectedContent: []string{"Something went wrong while processing your request."},
+			TestAppFactory:  testAppFactory,
+		},
+		{
+			Name:   "GET /containers/logs - unreported container should fail",
+			Method: http.MethodGet,
+			URL:    "/api/beszel/containers/logs?system=" + system.Id + "&container=abababababab",
+			Headers: map[string]string{
+				"Authorization": readOnlyUserToken,
+			},
+			ExpectedStatus:  404,
+			ExpectedContent: []string{"The requested resource wasn't found."},
+			TestAppFactory:  testAppFactory,
+		},
+		{
+			Name:   "GET /containers/info - unreported container should fail",
+			Method: http.MethodGet,
+			URL:    "/api/beszel/containers/info?system=" + system.Id + "&container=abababababab",
+			Headers: map[string]string{
+				"Authorization": readOnlyUserToken,
+			},
+			ExpectedStatus:  404,
+			ExpectedContent: []string{"The requested resource wasn't found."},
+			TestAppFactory:  testAppFactory,
+		},
+		{
+			Name:   "GET /containers/logs - container of another system should fail",
+			Method: http.MethodGet,
+			URL:    "/api/beszel/containers/logs?system=" + system.Id + "&container=cdcdcdcdcdcd",
+			Headers: map[string]string{
+				"Authorization": userToken,
+			},
+			ExpectedStatus:  404,
+			ExpectedContent: []string{"The requested resource wasn't found."},
 			TestAppFactory:  testAppFactory,
 		},
 		// /package-updates route
@@ -1745,5 +1802,41 @@ func TestUpdateEndpoint(t *testing.T) {
 
 	for _, scenario := range scenarios {
 		scenario.Test(t)
+	}
+}
+
+func TestGetInfoConcurrentWithGetSSHKey(t *testing.T) {
+	hub, handler := firstUserTestMux(t)
+	t.Cleanup(hub.Cleanup)
+
+	user, err := beszelTests.CreateUserWithRole(hub, "user@example.com", "password123", "user")
+	require.NoError(t, err)
+	token, err := user.NewAuthToken()
+	require.NoError(t, err)
+
+	dir := t.TempDir()
+	codes := make([]int, 8)
+	errs := make([]error, 8)
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(2)
+		go func(i int) {
+			defer wg.Done()
+			hub.ResetSSHKey()
+			_, errs[i] = hub.GetSSHKey(dir)
+		}(i)
+		go func(i int) {
+			defer wg.Done()
+			req := httptest.NewRequest(http.MethodGet, "/api/beszel/info", nil)
+			req.Header.Set("Authorization", token)
+			recorder := httptest.NewRecorder()
+			handler.ServeHTTP(recorder, req)
+			codes[i] = recorder.Code
+		}(i)
+	}
+	wg.Wait()
+	for i := range codes {
+		require.NoError(t, errs[i])
+		require.Equal(t, http.StatusOK, codes[i])
 	}
 }

@@ -23,7 +23,9 @@ import (
 	"github.com/henrygd/beszel/internal/alerts"
 	"github.com/henrygd/beszel/internal/ghupdate"
 	"github.com/henrygd/beszel/internal/hub/config"
+	"github.com/henrygd/beszel/internal/hub/mcp"
 	"github.com/henrygd/beszel/internal/hub/systems"
+	"github.com/henrygd/beszel/internal/hub/transport"
 	"github.com/henrygd/beszel/internal/hub/utils"
 )
 
@@ -205,6 +207,9 @@ func (h *Hub) registerApiRoutes(se *core.ServeEvent) error {
 	// get, create, or delete universal tokens (POST keeps tokens out of URLs; GET is kept for legacy clients)
 	apiAuth.GET("/universal-token", h.handleUniversalToken).BindFunc(excludeReadOnlyRole)
 	apiAuth.POST("/universal-token", h.handleUniversalToken).BindFunc(excludeReadOnlyRole)
+	// create static API keys for the current user, or revoke all of them
+	apiAuth.POST("/api-keys", createApiKey).BindFunc(requireSessionToken)
+	apiAuth.POST("/api-keys/revoke", revokeApiKeys).BindFunc(requireSessionToken)
 	// update / delete user alerts
 	apiAuth.POST("/user-alerts", alerts.UpsertUserAlerts)
 	apiAuth.DELETE("/user-alerts", alerts.DeleteUserAlerts)
@@ -218,12 +223,18 @@ func (h *Hub) registerApiRoutes(se *core.ServeEvent) error {
 	apiAuth.GET("/systemd/logs", h.getSystemdLogs)
 	// get pending package updates
 	apiAuth.GET("/package-updates", h.getPackageUpdates)
+	// get live details for a Proxmox VE guest
+	apiAuth.GET("/proxmox/guest", h.getProxmoxGuest)
 	// /containers routes
 	if enabled, _ := utils.GetEnv("CONTAINER_DETAILS"); enabled != "false" {
 		// get container logs
 		apiAuth.GET("/containers/logs", h.getContainerLogs)
 		// get container info
 		apiAuth.GET("/containers/info", h.getContainerInfo)
+	}
+	// model context protocol (MCP) server for AI agents, enabled with MCP=true
+	if err := mcp.RegisterRoutes(h, se); err != nil {
+		return err
 	}
 	return nil
 }
@@ -235,8 +246,11 @@ func (h *Hub) getInfo(e *core.RequestEvent) error {
 		Version     string `json:"v"`
 		CheckUpdate bool   `json:"cu"`
 	}
+	h.sshKeyMu.Lock()
+	pubKey := h.pubKey
+	h.sshKeyMu.Unlock()
 	info := infoResponse{
-		Key:     h.pubKey,
+		Key:     pubKey,
 		Version: beszel.Version,
 	}
 	if optIn, _ := utils.GetEnv("CHECK_UPDATES"); optIn == "true" {
@@ -433,6 +447,15 @@ func (h *Hub) containerRequestHandler(e *core.RequestEvent, fetchFunc func(*syst
 	if err != nil || !system.HasUser(e.App, e.Auth) {
 		return e.NotFoundError("", nil)
 	}
+	// Only serve containers reported by this system. Containers hidden with
+	// EXCLUDE_CONTAINERS are never reported. Records are keyed by the short ID.
+	_, err = e.App.FindFirstRecordByFilter("containers", "system = {:system} && id = {:id}", dbx.Params{
+		"system": systemID,
+		"id":     containerID[:12],
+	})
+	if err != nil {
+		return e.NotFoundError("", err)
+	}
 
 	data, err := fetchFunc(system, containerID)
 	if err != nil {
@@ -483,6 +506,35 @@ func (h *Hub) getSystemdInfo(e *core.RequestEvent) error {
 	e.Response.Header().Set("Cache-Control", "private, max-age=60")
 	e.Response.Header().Add("Vary", "Authorization")
 	return e.JSON(http.StatusOK, map[string]any{"details": details})
+}
+
+// getProxmoxGuest handles GET /api/beszel/proxmox/guest requests.
+func (h *Hub) getProxmoxGuest(e *core.RequestEvent) error {
+	query := e.Request.URL.Query()
+	systemID := query.Get("system")
+	vmid, err := strconv.ParseUint(query.Get("vmid"), 10, 32)
+	if systemID == "" || err != nil || vmid == 0 {
+		return e.BadRequestError("Invalid system or vmid parameter", nil)
+	}
+	system, err := h.sm.GetSystem(systemID)
+	if err != nil || !system.HasUser(e.App, e.Auth) {
+		return e.NotFoundError("", nil)
+	}
+	// only fetch details for guests currently reported on this system
+	if _, err := e.App.FindRecordById("pve_guests", systems.ProxmoxGuestId(systemID, uint32(vmid))); err != nil {
+		return e.NotFoundError("", err)
+	}
+	details, err := system.FetchProxmoxGuestDetails(uint32(vmid))
+	if err != nil {
+		// show the agent's message, which can explain how to fix the problem
+		if agentErr, ok := errors.AsType[transport.AgentError](err); ok {
+			return e.InternalServerError(agentErr.Error(), err)
+		}
+		return e.InternalServerError("", err)
+	}
+	e.Response.Header().Set("Cache-Control", "private, max-age=60")
+	e.Response.Header().Add("Vary", "Authorization")
+	return e.JSON(http.StatusOK, details)
 }
 
 // getSystemdLogs handles GET /api/beszel/systemd/logs requests.

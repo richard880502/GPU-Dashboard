@@ -26,8 +26,8 @@ func setRaplEnergy(t *testing.T, dir string, energy uint64) {
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "energy_uj"), []byte(strconv.FormatUint(energy, 10)), 0o644))
 }
 
-// fakeClock returns a reader clock that advances only when told to.
-func fakeClock(r *cpuPowerReader) func(time.Duration) {
+// fakeCPUPowerClock returns a reader clock that advances only when told to.
+func fakeCPUPowerClock(r *cpuPowerReader) func(time.Duration) {
 	now := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
 	r.now = func() time.Time { return now }
 	return func(d time.Duration) { now = now.Add(d) }
@@ -70,7 +70,7 @@ func TestCpuPowerReadPerIntervalAndWrap(t *testing.T) {
 	t.Setenv("RAPL_PATH", root)
 	r := newCpuPowerReader()
 	require.NotNil(t, r)
-	advance := fakeClock(r)
+	advance := fakeCPUPowerClock(r)
 
 	_, ok := r.read(60000) // baseline
 	assert.False(t, ok)
@@ -107,7 +107,7 @@ func TestCpuPowerRejectsBadCounters(t *testing.T) {
 	t.Setenv("RAPL_PATH", root)
 	r := newCpuPowerReader()
 	require.NotNil(t, r)
-	advance := fakeClock(r)
+	advance := fakeCPUPowerClock(r)
 	r.read(60000)
 
 	advance(time.Second)
@@ -192,7 +192,7 @@ func TestCpuPowerMsrSumsSocketsWithUnitsAndWrap(t *testing.T) {
 	r := newCpuPowerReaderFrom([]string{filepath.Join(t.TempDir(), "no-powercap")}, src)
 	require.NotNil(t, r)
 	require.Len(t, r.domains, 2)
-	advance := fakeClock(r)
+	advance := fakeCPUPowerClock(r)
 
 	_, ok := r.read(60000) // baseline
 	assert.False(t, ok)
@@ -223,7 +223,7 @@ func TestCpuPowerMsrEnergyUnitFromRegister(t *testing.T) {
 	f.set(0, msrRaplPowerUnit, 0xa1003) // ESU 16: 2^-16 J per unit
 	r := newCpuPowerReaderFrom(nil, src)
 	require.NotNil(t, r)
-	advance := fakeClock(r)
+	advance := fakeCPUPowerClock(r)
 	r.read(60000)
 	advance(time.Second)
 	f.set(0, msrPkgEnergyStatus, 1<<16)
@@ -259,7 +259,7 @@ func TestCpuPowerMsrReadFailsLaterDegradesQuietly(t *testing.T) {
 	f, src := twoSocketMsr(t)
 	r := newCpuPowerReaderFrom(nil, src)
 	require.NotNil(t, r)
-	fakeClock(r)
+	fakeCPUPowerClock(r)
 	f.fail = true
 	for i := 0; i < 3; i++ {
 		_, ok := r.read(60000)
@@ -362,7 +362,7 @@ func TestCpuPowerHwmonSumsClustersWithUnitsAndWrap(t *testing.T) {
 	r := newCpuPowerReaderFrom(nil, msrSource{}, root)
 	require.NotNil(t, r)
 	require.Len(t, r.domains, 2)
-	advance := fakeClock(r)
+	advance := fakeCPUPowerClock(r)
 
 	_, ok := r.read(60000) // first reading only sets the baseline
 	assert.False(t, ok)
@@ -400,7 +400,7 @@ func TestCpuPowerHwmonIntervalsAreIndependent(t *testing.T) {
 	dir := writeHwmon(t, root, "hwmon0", "spbm", spbmLabels, map[string]uint64{"cpu_e": 0, "cpu_p": 0})
 	r := newCpuPowerReaderFrom(nil, msrSource{}, root)
 	require.NotNil(t, r)
-	advance := fakeClock(r)
+	advance := fakeCPUPowerClock(r)
 	r.read(60000)
 	advance(time.Second)
 	_, ok := r.read(1000)
@@ -417,7 +417,7 @@ func TestCpuPowerHwmonReadFailsLaterDegradesQuietly(t *testing.T) {
 	dir := writeHwmon(t, root, "hwmon0", "spbm", spbmLabels, map[string]uint64{"cpu_e": 1, "cpu_p": 1})
 	r := newCpuPowerReaderFrom(nil, msrSource{}, root)
 	require.NotNil(t, r)
-	fakeClock(r)
+	fakeCPUPowerClock(r)
 	require.NoError(t, os.Remove(filepath.Join(dir, "energy3_input"))) // cpu_p
 	for i := 0; i < 3; i++ {
 		_, ok := r.read(60000)

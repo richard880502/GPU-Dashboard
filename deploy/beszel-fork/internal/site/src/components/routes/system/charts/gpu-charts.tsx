@@ -2,8 +2,7 @@ import { t } from "@lingui/core/macro"
 import { Fragment, type ReactNode, useRef, useMemo } from "react"
 import AreaChartDefault, { type DataPoint } from "@/components/charts/area-chart"
 import LineChartDefault from "@/components/charts/line-chart"
-import { Unit } from "@/lib/enums"
-import { decimalString, formatBytes, toFixedFloat } from "@/lib/utils"
+import { decimalString, formatMemory, toFixedFloat } from "@/lib/utils"
 import type { ChartData, GPUData, SystemStatsRecord } from "@/types"
 import { ChartCard } from "../chart-card"
 
@@ -85,7 +84,6 @@ export function GpuPowerChart({
 			description={t`Average power consumption of GPUs`}
 		>
 			<LineChartDefault
-				legend={dataPoints.length > 1}
 				chartData={chartData}
 				dataPoints={dataPoints}
 				itemSorter={(a: { value: number }, b: { value: number }) => b.value - a.value}
@@ -121,7 +119,6 @@ export function GpuCharts({
 					{children}
 					{hasGpuEnginesData && (
 						<ChartCard
-							legend={true}
 							empty={dataEmpty}
 							grid={grid}
 							title={t`GPU Engines`}
@@ -178,11 +175,11 @@ export function GpuCharts({
 											]}
 											max={gpu.mt}
 											tickFormatter={(val) => {
-												const { value, unit } = formatBytes(val, false, Unit.Bytes, true)
+												const { value, unit } = formatMemory(val, true)
 												return `${toFixedFloat(value, value >= 10 ? 0 : 1)} ${unit}`
 											}}
 											contentFormatter={({ value }) => {
-												const { value: convertedValue, unit } = formatBytes(value, false, Unit.Bytes, true)
+												const { value: convertedValue, unit } = formatMemory(value, true)
 												return `${decimalString(convertedValue)} ${unit}`
 											}}
 										/>
@@ -234,7 +231,6 @@ function GpuEnginesChart({ chartData }: { chartData: ChartData }) {
 
 	return (
 		<LineChartDefault
-			legend={true}
 			chartData={chartData}
 			dataPoints={dataPoints}
 			tickFormatter={(val) => `${toFixedFloat(val, 2)}%`}

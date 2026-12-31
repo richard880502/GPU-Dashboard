@@ -11,6 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/ebitengine/purego"
+	"github.com/henrygd/beszel/agent/utils"
 	"github.com/henrygd/beszel/internal/entities/system"
 	"github.com/shirou/gopsutil/v4/mem"
 )
@@ -237,16 +238,16 @@ func (c *nvmlCollector) collect() {
 			}
 		}
 		if totalMem > 0 {
-			gpu.MemoryUsed = float64(usedMem) / 1024 / 1024 / mebibytesInAMegabyte
-			gpu.MemoryTotal = float64(totalMem) / 1024 / 1024 / mebibytesInAMegabyte
+			gpu.MemoryUsed = utils.BytesToMegabytes(float64(usedMem))
+			gpu.MemoryTotal = utils.BytesToMegabytes(float64(totalMem))
 		} else if v, err := mem.VirtualMemory(); err == nil {
 			// Unified-memory chips (e.g. GB10) have no dedicated VRAM for NVML
 			// to report -- nvmlDeviceGetMemoryInfo returns NOT_SUPPORTED here,
 			// not just an nvidia-smi CLI display quirk. Fall back to host
 			// system RAM as the closest available approximation (this is the
 			// whole machine's shared memory pool, not GPU-exclusive usage).
-			gpu.MemoryTotal = float64(v.Total) / 1024 / 1024 / mebibytesInAMegabyte
-			gpu.MemoryUsed = float64(v.Used) / 1024 / 1024 / mebibytesInAMegabyte
+			gpu.MemoryTotal = utils.BytesToMegabytes(float64(v.Total))
+			gpu.MemoryUsed = utils.BytesToMegabytes(float64(v.Used))
 		}
 
 		// Power

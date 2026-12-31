@@ -3,6 +3,8 @@ package agent
 import (
 	"errors"
 	"log/slog"
+	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,10 +28,19 @@ func newFanSensorCache(root string) func() ([]fanSensor, error) {
 	})
 }
 
-// updateFans populates systemStats.Fans from the host's hwmon sysfs tree.
-// No-op on platforms where hwmon isn't available (see fans_other.go).
+// updateFans populates systemStats.Fans from the host's hwmon sysfs tree, or on
+// Windows from the LHM helper (see fans_windows.go). No-op on other platforms.
 func (a *Agent) updateFans(systemStats *system.Stats) {
-	if hwmonRoot == "" || (a.sensorConfig != nil && a.sensorConfig.skipFans) {
+	if a.sensorConfig != nil && a.sensorConfig.skipFans {
+		return
+	}
+	if platformFans != nil {
+		if fans := a.sensorConfig.filterFanKeys(platformFans()); len(fans) > 0 {
+			systemStats.Fans = fans
+		}
+		return
+	}
+	if hwmonRoot == "" {
 		return
 	}
 	fans, err := a.readFansWithTimeout(getFanSensors)
@@ -137,9 +148,21 @@ func readFanSensors(sensors []fanSensor) map[string]uint16 {
 	fans := make(map[string]uint16, len(sensors))
 	for _, sensor := range sensors {
 		if rpm, ok := utils.ReadUintFile(sensor.path); ok {
-			fans[sensor.key] = uint16(rpm)
+			fans[sensor.key] = uint16(min(rpm, math.MaxUint16))
 		}
 	}
+	return fans
+}
+
+// filterFanKeys drops fans excluded by FAN_SENSORS from readings that don't
+// come from hwmon, such as Windows LHM fans.
+func (config *SensorConfig) filterFanKeys(fans map[string]uint16) map[string]uint16 {
+	if config == nil {
+		return fans
+	}
+	maps.DeleteFunc(fans, func(key string, _ uint16) bool {
+		return !config.fanSensors.allows(key)
+	})
 	return fans
 }
 

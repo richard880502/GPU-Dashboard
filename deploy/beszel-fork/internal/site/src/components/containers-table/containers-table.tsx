@@ -1,23 +1,30 @@
-/** biome-ignore-all lint/security/noDangerouslySetInnerHtml: html comes directly from docker via agent */
 import { t } from "@lingui/core/macro"
 import { Trans } from "@lingui/react/macro"
 import {
 	type ColumnFiltersState,
 	type ColumnSizingState,
+	type ExpandedState,
 	flexRender,
 	getCoreRowModel,
+	getExpandedRowModel,
 	getFilteredRowModel,
+	getGroupedRowModel,
 	getPaginationRowModel,
 	getSortedRowModel,
 	type Row,
-	type SortingState,
 	type Table as TableType,
 	useReactTable,
-	type VisibilityState,
 } from "@tanstack/react-table"
 import { memo, type RefObject, useEffect, useMemo, useRef, useState } from "react"
 import { DataTablePagination, usePagination } from "@/components/ui/data-table-pagination"
 import { Input } from "@/components/ui/input"
+import {
+	TableFilterInput,
+	TableSettingsMenu,
+	TableSettingsSection,
+	useTableSettings,
+} from "@/components/ui/data-table-settings"
+import { DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu"
 import { TableBody, TableCell, TableRow } from "@/components/ui/table"
 import {
 	getColumnWidthStyle,
@@ -28,26 +35,37 @@ import {
 	usePersistedColumnSizing,
 	useColumnSizeVars,
 } from "@/components/ui/resizable-table"
-import { pb } from "@/lib/api"
+import { pb, queueUserSettings } from "@/lib/api"
+import { mergeContainerRecords } from "@/lib/containers"
 import type { ContainerRecord } from "@/types"
 import { containerChartCols } from "@/components/containers-table/containers-table-columns"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { type ContainerHealth, ContainerHealthLabels } from "@/lib/enums"
-import { cn, getServerDotColor, useBrowserStorage } from "@/lib/utils"
+import { cn, getServerDotColor, matchesTableFilter } from "@/lib/utils"
 import { Sheet, SheetTitle, SheetHeader, SheetContent, SheetDescription } from "../ui/sheet"
-import { Dialog, DialogContent, DialogTitle } from "../ui/dialog"
-import { Button } from "@/components/ui/button"
-import { $allSystemsById, $showLogTimestamps, $systems } from "@/lib/stores"
-import { ChevronDownIcon, ChevronUpIcon, LoaderCircleIcon, MaximizeIcon, RefreshCwIcon, XIcon } from "lucide-react"
+import { FullscreenContentDialog } from "@/components/ui/fullscreen-content-dialog"
+import { HighlightedHtml } from "@/components/ui/highlighted-html"
+import { $allSystemsById, $showLogTimestamps, $systems, $userSettings } from "@/lib/stores"
+import {
+	ChevronDownIcon,
+	ChevronUpIcon,
+	GroupIcon,
+	LoaderCircleIcon,
+	MaximizeIcon,
+	RefreshCwIcon,
+	XIcon,
+} from "lucide-react"
 import { Separator } from "../ui/separator"
+import { isInGroup, mapGroupedRows } from "@/components/ui/table-grouping"
 import { $router, Link } from "../router"
 import { listenKeys } from "nanostores"
 import { useStore } from "@nanostores/react"
 import { getPagePath } from "@nanostores/router"
-import { LogsDisplay, LogsFullscreenDialog, LogsIconButton, LogsTimestampToggle } from "@/components/logs-display"
-import { getLogTimestampDecorations } from "@/lib/logs"
+import { LogsDisplay, LogsFullscreenDialog, LogsTimestampToggle } from "@/components/logs-display"
+import { IconButton } from "@/components/ui/icon-button"
+import { getLogDecorations } from "@/lib/logs"
 import { SystemFilter } from "@/components/containers-table/system-filter"
-import { countBySystem, filterBySystems, matchesTerms, resolveSystemIds, withSystemsParam } from "@/lib/containers-filter"
+import { countBySystem, filterBySystems, resolveSystemIds, withSystemsParam } from "@/lib/containers-filter"
 import { pidSearchText } from "@/lib/container-pids"
 import { $containerSystems } from "@/lib/containers-filter-store"
 
@@ -55,31 +73,43 @@ const syntaxTheme = "github-dark-dimmed"
 
 export default function ContainersTable({ systemId }: { systemId?: string }) {
 	const [data, setData] = useState<ContainerRecord[] | undefined>(undefined)
-	const [sorting, setSorting] = useBrowserStorage<SortingState>(
-		`sort-c-${systemId ? 1 : 0}`,
-		[{ id: systemId ? "name" : "gpuMem", desc: false }],
-		sessionStorage
-	)
+
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
 	const [columnSizing, setColumnSizing] = usePersistedColumnSizing(`colsize-v3-c-${systemId ? 1 : 0}`)
-
-	// Hide ports column if no ports are present
-	useEffect(() => {
-		if (data) {
-			const hasPorts = data.some((container) => container.ports)
-			setColumnVisibility((prev) => {
-				if (prev.ports === hasPorts) {
-					return prev
-				}
-				return { ...prev, ports: hasPorts }
-			})
-		}
-	}, [data])
-
 	const [rowSelection, setRowSelection] = useState({})
 	const [globalFilter, setGlobalFilter] = useState("")
 	const { pagination, onPaginationChange, resetPageIndex } = usePagination()
+	const tableSettings = useTableSettings({
+		colsKey: "containerCols",
+		sortKey: systemId ? "containerSortModeSystem" : "containerSortMode",
+		defaultSort: [{ id: systemId ? "name" : "gpuMem", desc: false }],
+		onSortingChange: resetPageIndex,
+	})
+
+	// Leave out the ports, stack and disk I/O columns if no container has them
+	const hasPorts = !!data?.some((container) => container.ports)
+	const hasStack = !!data?.some((container) => container.stack)
+	const hasDiskIo = !!data?.some((container) => container.diskIo)
+	const columns = useMemo(
+		() =>
+			containerChartCols.filter((col) => {
+				if (systemId && col.id === "system") return false
+				if (!hasPorts && col.id === "ports") return false
+				if (!hasStack && col.id === "stack") return false
+				if (!hasDiskIo && (col.id === "diskRead" || col.id === "diskWrite")) return false
+				return true
+			}),
+		[systemId, hasPorts, hasStack, hasDiskIo]
+	)
+
+	const { containerGroupByStack } = useStore($userSettings, { keys: ["containerGroupByStack"] })
+	const groupByStack = hasStack && !!containerGroupByStack
+	const [expanded, setExpanded] = useState<ExpandedState>({})
+	const setGroupByStack = (value: boolean) => {
+		$userSettings.setKey("containerGroupByStack", value)
+		queueUserSettings({ containerGroupByStack: value })
+		resetPageIndex()
+	}
 
 	useEffect(() => {
 		function fetchData(systemId?: string) {
@@ -87,7 +117,7 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 				.collection<ContainerRecord>("containers")
 				.getList(0, 2000, {
 					fields:
-						"id,name,image,updatable,ports,cpu,memory,net,health,status,system,updated,pid,gpuPid,gpuMemMiB,gpuMemPercent,gpuUtilPercent",
+						"id,name,image,updatable,ports,stack,cpu,memory,net,diskIo,diskRead,diskWrite,health,status,system,updated,pid,gpuPid,gpuMemMiB,gpuMemPercent,gpuUtilPercent",
 					filter: systemId ? pb.filter("system={:system}", { system: systemId }) : undefined,
 					requestKey: `containers-${systemId ?? "all"}`,
 				})
@@ -101,23 +131,7 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 						})
 						return
 					}
-					setData((curItems) => {
-						const lastUpdated = Math.max(items[0].updated, items.at(-1)?.updated ?? 0)
-						const containerIds = new Set()
-						const newItems: ContainerRecord[] = []
-						for (const item of items) {
-							if (Math.abs(lastUpdated - item.updated) < 70_000) {
-								containerIds.add(item.id)
-								newItems.push(item)
-							}
-						}
-						for (const item of curItems ?? []) {
-							if (!containerIds.has(item.id) && lastUpdated - item.updated < 70_000) {
-								newItems.push(item)
-							}
-						}
-						return newItems
-					})
+					setData((curItems) => mergeContainerRecords(items, curItems))
 				})
 				.catch((e) => {
 					if (!e?.isAbort) console.error(e)
@@ -171,19 +185,23 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 
 	const table = useReactTable({
 		data: tableData,
-		columns: containerChartCols.filter((col) => (systemId ? col.id !== "system" : true)),
+		columns,
 		getCoreRowModel: getCoreRowModel(),
 		getSortedRowModel: getSortedRowModel(),
 		getFilteredRowModel: getFilteredRowModel(),
 		getPaginationRowModel: getPaginationRowModel(),
+		getGroupedRowModel: getGroupedRowModel(),
+		getExpandedRowModel: getExpandedRowModel(),
+		// keep stacks open across data refreshes
+		autoResetExpanded: false,
+		// the stack is shown on the group row instead
+		groupedColumnMode: "remove",
+		onExpandedChange: setExpanded,
 		autoResetPageIndex: false,
 		onPaginationChange,
-		onSortingChange: (updater) => {
-			setSorting(updater)
-			resetPageIndex()
-		},
+		onSortingChange: tableSettings.onSortingChange,
 		onColumnFiltersChange: setColumnFilters,
-		onColumnVisibilityChange: setColumnVisibility,
+		onColumnVisibilityChange: tableSettings.onColumnVisibilityChange,
 		onColumnSizingChange: setColumnSizing,
 		columnResizeMode: "onChange",
 		onRowSelectionChange: setRowSelection,
@@ -191,14 +209,19 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 			sortUndefined: "last",
 			size: 100,
 			minSize: 0,
+			// no default aggregation (shown as raw text), so group rows only fill columns that define one
+			aggregatedCell: undefined,
+			aggregationFn: undefined,
 		},
 		state: {
-			sorting,
+			sorting: tableSettings.sorting,
 			columnFilters,
-			columnVisibility,
+			columnVisibility: tableSettings.columnVisibility,
 			columnSizing,
 			rowSelection,
 			globalFilter,
+			grouping: groupByStack ? ["stack"] : [],
+			expanded,
 			pagination,
 		},
 		onGlobalFilterChange: (value) => {
@@ -207,17 +230,19 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 		},
 		globalFilterFn: (row, _columnId, filterValue) => {
 			const container = row.original
-			const systemName = $allSystemsById.get()[container.system]?.name ?? ""
-			const id = container.id ?? ""
-			const name = container.name ?? ""
-			const status = container.status ?? ""
-			const healthLabel = ContainerHealthLabels[container.health as ContainerHealth] ?? ""
-			const image = container.image ?? ""
-			const ports = container.ports ?? ""
-			const pids = pidSearchText(container.pid, container.gpuPid)
-			const searchString = `${systemName} ${id} ${name} ${healthLabel} ${status} ${image} ${ports} ${pids}`.toLowerCase()
-
-			return matchesTerms(searchString, filterValue as string)
+			return matchesTableFilter(
+				filterValue,
+				$allSystemsById.get()[container.system]?.name,
+				container.id,
+				container.name,
+				container.stack,
+				ContainerHealthLabels[container.health as ContainerHealth],
+				container.status,
+				container.image,
+				container.ports,
+				// gpu-monitoring fork: main and GPU process PIDs are searchable too
+				pidSearchText(container.pid, container.gpuPid)
+			)
 		},
 	})
 
@@ -236,28 +261,22 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 							<Trans>Click on a container to view more information.</Trans>
 						</CardDescription>
 					</div>
-					<div className="ms-auto flex w-full max-w-full items-center gap-2 md:w-auto">
+					<div className="flex gap-2 ms-auto w-full md:w-auto">
 						{!systemId && <SystemFilter counts={systemCounts} />}
-						<div className="relative w-full md:w-64">
-							<Input
-								placeholder={t`Filter...`}
-								value={globalFilter}
-								onChange={(e) => table.setGlobalFilter(e.target.value)}
-								className="ps-4 pe-10 w-full"
-							/>
-							{globalFilter && (
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
-									aria-label={t`Clear`}
-									className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground"
-									onClick={() => table.setGlobalFilter("")}
-								>
-									<XIcon className="h-4 w-4" />
-								</Button>
-							)}
-						</div>
+						<TableFilterInput value={globalFilter} onChange={table.setGlobalFilter} />
+						<TableSettingsMenu table={table}>
+							{hasStack ? (
+								<TableSettingsSection Icon={GroupIcon} title={<Trans>Group By</Trans>}>
+									<DropdownMenuCheckboxItem
+										onSelect={(e) => e.preventDefault()}
+										checked={groupByStack}
+										onCheckedChange={(value) => setGroupByStack(!!value)}
+									>
+										{t({ message: "Stack", context: "Docker stack" })}
+									</DropdownMenuCheckboxItem>
+								</TableSettingsSection>
+							) : null}
+						</TableSettingsMenu>
 					</div>
 				</div>
 			</CardHeader>
@@ -266,6 +285,7 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 					table={table}
 					rows={rows}
 					colLength={visibleColumns.length}
+					visibleColumnsKey={visibleColumns.map((column) => column.id).join(",")}
 					data={data}
 					columnSizing={columnSizing}
 				/>
@@ -279,12 +299,14 @@ const AllContainersTable = memo(function AllContainersTable({
 	table,
 	rows,
 	colLength,
+	visibleColumnsKey,
 	data,
 	columnSizing,
 }: {
 	table: TableType<ContainerRecord>
 	rows: Row<ContainerRecord>[]
 	colLength: number
+	visibleColumnsKey: string
 	data: ContainerRecord[] | undefined
 	columnSizing: ColumnSizingState
 }) {
@@ -312,8 +334,14 @@ const AllContainersTable = memo(function AllContainersTable({
 				/>
 				<TableBody>
 					{rows.length ? (
-						rows.map((row) => (
-							<ContainerTableRow key={row.id} row={row} openSheet={openSheet} customSized={customSized} />
+						mapGroupedRows(rows, (row) => (
+							<ContainerTableRow
+								key={row.id}
+								row={row}
+								openSheet={openSheet}
+								visibleColumnsKey={visibleColumnsKey}
+								customSized={customSized}
+							/>
 						))
 					) : (
 						<TableRow>
@@ -350,7 +378,7 @@ async function getLogs(container: ContainerRecord): Promise<{ html: string; raw:
 			? highlighter.codeToHtml(raw, {
 					lang: "log",
 					theme: syntaxTheme,
-					decorations: getLogTimestampDecorations(raw),
+					decorations: getLogDecorations(raw),
 				})
 			: t`No results.`
 		return { html, raw }
@@ -609,12 +637,13 @@ export function ContainerSheet({
 				contentClassName={searching ? "whitespace-pre-wrap font-mono" : undefined}
 				scrollToSelector={searching ? ".log-match-current" : undefined}
 			/>
-			<InfoFullscreenDialog
+			<FullscreenContentDialog
 				open={infoFullscreenOpen}
 				onOpenChange={setInfoFullscreenOpen}
-				infoDisplay={infoDisplay}
-				containerName={container.name}
-			/>
+				title={`${container.name} info`}
+			>
+				<HighlightedHtml html={infoDisplay} />
+			</FullscreenContentDialog>
 			<Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
 				<SheetContent className="w-full sm:max-w-220 p-2">
 					<SheetHeader>
@@ -654,14 +683,14 @@ export function ContainerSheet({
 							<h3 className="shrink-0">{t`Logs`}</h3>
 							{searchBar}
 							<LogsTimestampToggle className="ms-auto" />
-							<LogsIconButton label={t`Refresh`} onClick={refreshLogs} disabled={isRefreshingLogs}>
+							<IconButton label={t`Refresh`} onClick={refreshLogs} disabled={isRefreshingLogs}>
 								<RefreshCwIcon
 									className={`size-4 transition-transform duration-300 ${isRefreshingLogs ? "animate-spin" : ""}`}
 								/>
-							</LogsIconButton>
-							<LogsIconButton label={t`Fullscreen`} onClick={() => setLogsFullscreenOpen(true)}>
+							</IconButton>
+							<IconButton label={t`Fullscreen`} onClick={() => setLogsFullscreenOpen(true)}>
 								<MaximizeIcon className="size-4" />
-							</LogsIconButton>
+							</IconButton>
 						</div>
 						<LogsDisplay
 							logsDisplay={logsDisplay}
@@ -670,14 +699,9 @@ export function ContainerSheet({
 						/>
 						<div className="flex items-center w-full">
 							<h3>{t`Detail`}</h3>
-							<Button
-								variant="ghost"
-								size="sm"
-								onClick={() => setInfoFullscreenOpen(true)}
-								className="h-8 w-8 p-0 ms-auto"
-							>
+							<IconButton label={t`Fullscreen`} onClick={() => setInfoFullscreenOpen(true)} className="ms-auto">
 								<MaximizeIcon className="size-4" />
-							</Button>
+							</IconButton>
 						</div>
 						<div
 							className={cn(
@@ -685,7 +709,7 @@ export function ContainerSheet({
 								!infoDisplay && "animate-pulse"
 							)}
 						>
-							<div dangerouslySetInnerHTML={{ __html: infoDisplay }} />
+							<HighlightedHtml html={infoDisplay} />
 						</div>
 					</div>
 				</SheetContent>
@@ -698,10 +722,14 @@ const ContainerTableRow = memo(function ContainerTableRow({
 	row,
 	openSheet,
 	customSized,
+	visibleColumnsKey: _visibleColumnsKey,
 }: {
 	row: Row<ContainerRecord>
 	openSheet: (container: ContainerRecord) => void
 	customSized: boolean
+	// Column visibility doesn't change the row object identity, so this prop exists only
+	// to force a re-render (and a fresh row.getVisibleCells() read) when columns are toggled.
+	visibleColumnsKey: string
 }) {
 	return (
 		<TableRow
@@ -709,10 +737,10 @@ const ContainerTableRow = memo(function ContainerTableRow({
 			className="cursor-pointer transition-opacity"
 			onClick={() => openSheet(row.original)}
 		>
-			{row.getVisibleCells().map((cell) => (
+			{row.getVisibleCells().map((cell, i) => (
 				<TableCell
 					key={cell.id}
-					className={cn("py-0 ps-4.5", customSized && "overflow-hidden")}
+					className={cn("py-0 ps-4.5", customSized && "overflow-hidden", i === 0 && isInGroup(row) && "ps-10")}
 					style={{
 						height: 54,
 						...getColumnWidthStyle("container-col", cell.column.id, customSized, { width: cell.column.getSize() }),
@@ -724,28 +752,3 @@ const ContainerTableRow = memo(function ContainerTableRow({
 		</TableRow>
 	)
 })
-
-function InfoFullscreenDialog({
-	open,
-	onOpenChange,
-	infoDisplay,
-	containerName,
-}: {
-	open: boolean
-	onOpenChange: (open: boolean) => void
-	infoDisplay: string
-	containerName: string
-}) {
-	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="w-[calc(100vw-20px)] h-[calc(100dvh-20px)] max-w-none p-0 bg-gh-dark border-0 text-white">
-				<DialogTitle className="sr-only">{containerName} info</DialogTitle>
-				<div className="flex-1 overflow-auto">
-					<div className="h-full w-full overflow-auto p-3 rounded-md bg-gh-dark text-sm leading-relaxed">
-						<div dangerouslySetInnerHTML={{ __html: infoDisplay }} />
-					</div>
-				</div>
-			</DialogContent>
-		</Dialog>
-	)
-}
