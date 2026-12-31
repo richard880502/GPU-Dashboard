@@ -4,6 +4,7 @@ const routes = {
 	home: "/",
 	containers: "/containers",
 	proxmox: "/proxmox",
+	services_analytics: "/services-analytics",
 	smart: "/smart",
 	monitors: "/monitors",
 	gpu_power: "/gpu-power",

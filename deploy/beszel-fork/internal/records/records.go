@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"math"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/henrygd/beszel/internal/entities/container"
@@ -747,6 +748,9 @@ func AverageContainerStatsSlice(records [][]container.Stats) []container.Stats {
 	}
 	sums := make(map[string]*container.Stats)
 	noDiskIO := make(map[string]int) // records that have the container without disk I/O data
+	// A GPU can change during a rollup window, so keep the union of GPU indices
+	// instead of silently dropping the attribution when downsampling.
+	indicesByContainer := make(map[string]map[string]struct{})
 	count := float64(len(records))
 
 	for _, containerStats := range records {
@@ -757,6 +761,22 @@ func AverageContainerStatsSlice(records [][]container.Stats) []container.Stats {
 			}
 			sums[stat.Name].Cpu += stat.Cpu
 			sums[stat.Name].Mem += stat.Mem
+			// Preserve the GPU fields in the 10m/20m/120m/480m retention tiers.
+			// Summing here and dividing by all record windows below treats a
+			// container absent from a window as zero usage for that window.
+			sums[stat.Name].GpuMemMiB += stat.GpuMemMiB
+			sums[stat.Name].GpuMemPercent += stat.GpuMemPercent
+			sums[stat.Name].GpuUtilPercent += stat.GpuUtilPercent
+			for _, index := range strings.Split(stat.GpuIndex, ",") {
+				index = strings.TrimSpace(index)
+				if index == "" {
+					continue
+				}
+				if indicesByContainer[stat.Name] == nil {
+					indicesByContainer[stat.Name] = make(map[string]struct{})
+				}
+				indicesByContainer[stat.Name][index] = struct{}{}
+			}
 			sentBytes := stat.Bandwidth[0]
 			recvBytes := stat.Bandwidth[1]
 			if sentBytes == 0 && recvBytes == 0 && (stat.NetworkSent != 0 || stat.NetworkRecv != 0) {
@@ -786,12 +806,21 @@ func AverageContainerStatsSlice(records [][]container.Stats) []container.Stats {
 			value.DiskIO[0] = uint64(float64(value.DiskIO[0]) / diskIOCount)
 			value.DiskIO[1] = uint64(float64(value.DiskIO[1]) / diskIOCount)
 		}
+		indices := make([]string, 0, len(indicesByContainer[value.Name]))
+		for index := range indicesByContainer[value.Name] {
+			indices = append(indices, index)
+		}
+		slices.Sort(indices)
 		result = append(result, container.Stats{
-			Name:      value.Name,
-			Cpu:       twoDecimals(value.Cpu / count),
-			Mem:       twoDecimals(value.Mem / count),
-			Bandwidth: [2]uint64{uint64(float64(value.Bandwidth[0]) / count), uint64(float64(value.Bandwidth[1]) / count)},
-			DiskIO:    value.DiskIO,
+			Name:           value.Name,
+			Cpu:            twoDecimals(value.Cpu / count),
+			Mem:            twoDecimals(value.Mem / count),
+			GpuMemMiB:      twoDecimals(value.GpuMemMiB / count),
+			GpuMemPercent:  twoDecimals(value.GpuMemPercent / count),
+			GpuUtilPercent: twoDecimals(value.GpuUtilPercent / count),
+			GpuIndex:       strings.Join(indices, ","),
+			Bandwidth:      [2]uint64{uint64(float64(value.Bandwidth[0]) / count), uint64(float64(value.Bandwidth[1]) / count)},
+			DiskIO:         value.DiskIO,
 		})
 	}
 	return result
