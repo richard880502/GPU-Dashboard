@@ -161,7 +161,10 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 	// gpu-monitoring fork: narrow the all-containers list to some servers (URL + local storage)
 	const selectedNames = useStore($containerSystems)
 	const systems = useStore($systems)
-	const selectedIds = useMemo(() => (systemId ? [] : resolveSystemIds(selectedNames, systems)), [systemId, selectedNames, systems])
+	const selectedIds = useMemo(
+		() => (systemId ? [] : resolveSystemIds(selectedNames, systems)),
+		[systemId, selectedNames, systems]
+	)
 	const selectionKey = selectedIds.join(",")
 	const tableData = useMemo(() => filterBySystems(data ?? [], selectedIds), [data, selectionKey])
 	const systemCounts = useMemo(() => countBySystem(data), [data])
@@ -191,6 +194,10 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 		getFilteredRowModel: getFilteredRowModel(),
 		getPaginationRowModel: getPaginationRowModel(),
 		getGroupedRowModel: getGroupedRowModel(),
+		// gpu-monitoring fork: key rows by container id, not by array position. Every system
+		// refresh moves that system's containers to the front of the data, so index ids changed
+		// about once a second and React rebuilt every row, which swallowed clicks mid-press.
+		getRowId: (record) => record.id,
 		getExpandedRowModel: getExpandedRowModel(),
 		// keep stacks open across data refreshes
 		autoResetExpanded: false,
@@ -390,7 +397,10 @@ async function getLogs(container: ContainerRecord): Promise<{ html: string; raw:
 }
 
 function escapeHtml(s: string): string {
-	return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string)
+	return s.replace(
+		/[&<>"']/g,
+		(c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string
+	)
 }
 
 function escapeRegExp(s: string): string {
