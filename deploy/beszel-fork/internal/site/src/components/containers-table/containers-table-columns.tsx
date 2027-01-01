@@ -131,13 +131,15 @@ export const containerChartCols: ColumnDef<ContainerRecord>[] = [
 			return (
 				<span className="ms-1 flex gap-2 items-center">
 					<span className={cn("shrink-0 size-2 rounded-full", dotClass)} />
-					<span className="block w-48 min-w-0 truncate" title={val}>
-						{val}
-					</span>
+					{/* gpu-monitoring fork: 16rem fits ~98% of our container names (12rem fit 77%);
+					    after a manual column resize (table-fixed) the name fills the column */}
+					<MiddleTruncate className="w-64 [.table-fixed_&]:w-full" text={val} />
 				</span>
 			)
 		},
-		aggregatedCell: ({ row }) => <GroupNameCell row={row} label={row.original.stack} className="ms-1 w-52" />,
+		aggregatedCell: ({ row }) => (
+			<GroupNameCell row={row} label={row.original.stack} className="ms-1 w-64 max-w-full [.table-fixed_&]:w-full" />
+		),
 	},
 	{
 		id: "system",
@@ -316,7 +318,9 @@ export const containerChartCols: ColumnDef<ContainerRecord>[] = [
 					{main !== undefined && <span title={t`Main process PID, as the host sees it`}>{main}</span>}
 					{gpu.length > 0 && (
 						<span className="inline-flex items-center gap-1" title={t`PIDs of the processes using a GPU`}>
-							<span className="rounded bg-muted px-1 text-[10px] font-medium uppercase leading-4 text-muted-foreground">GPU</span>
+							<span className="rounded bg-muted px-1 text-[10px] font-medium uppercase leading-4 text-muted-foreground">
+								GPU
+							</span>
 							{gpu.join(", ")}
 						</span>
 					)}
@@ -502,4 +506,24 @@ function getPortValue(ports: string | undefined): number {
 	const colonIndex = first.lastIndexOf(":")
 	const portStr = colonIndex === -1 ? first : first.substring(colonIndex + 1)
 	return Number(portStr) || 0
+}
+
+// gpu-monitoring fork: cut long names in the middle instead of at the end, so containers that
+// share a long prefix (ly_summarize_medical_chatbot_api / _frontend) don't look identical,
+// especially when indented inside a stack group. A name that fits is shown whole.
+const MIDDLE_TRUNCATE_TAIL = 12
+function MiddleTruncate({ text, className }: { text: string; className?: string }) {
+	if (text.length <= MIDDLE_TRUNCATE_TAIL * 2) {
+		return (
+			<span className={cn("block min-w-0 truncate", className)} title={text}>
+				{text}
+			</span>
+		)
+	}
+	return (
+		<span className={cn("flex min-w-0", className)} title={text}>
+			<span className="min-w-0 truncate">{text.slice(0, -MIDDLE_TRUNCATE_TAIL)}</span>
+			<span className="shrink-0">{text.slice(-MIDDLE_TRUNCATE_TAIL)}</span>
+		</span>
+	)
 }
